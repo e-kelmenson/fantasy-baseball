@@ -29,7 +29,11 @@
 <ul class="list-group">
     {% for player in players %}
     <li class="list-group-item">
-        <strong>{{ player.name }}</strong>
+        <strong>
+            <a href="{{ url_for('players.show_player', player_id=player.id) }}">
+                {{ player.name }}
+            </a>
+        </strong>
         — {{ player.position }}
         — {{ player.team.name }}
 

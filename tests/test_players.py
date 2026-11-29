@@ -41,7 +41,7 @@ def test_players_page_filters_by_position(client, app):
     assert b"Cam Schlittler" not in response.data
 
 
-def test_roster_page_search_and_filter(client, app):
+def test_players_page_combines_search_and_position_filters(client, app):
     with app.app_context():
         team = Team(name="Combined Filter Test Team")
         player1 = Player(name="Aaron Judge", position="OF", team=team)
@@ -58,3 +58,47 @@ def test_roster_page_search_and_filter(client, app):
         assert response.status_code == 200
         assert b"Aaron Judge" in response.data
         assert b"Aaron Hicks" not in response.data
+
+
+def test_player_detail_page_shows_player_info(client, app):
+    with app.app_context():
+        team = Team(name="Detail Page Test Team")
+        player = Player(
+            name="Detail Page Player",
+            position="OF",
+            team=team
+        )
+        db.session.add(player)
+        db.session.commit()
+        player_id = player.id
+
+    response = client.get(f"/players/{player_id}")
+
+    assert response.status_code == 200
+    assert b"Detail Page Player" in response.data
+    assert b"OF" in response.data
+    assert b"Detail Page Test Team" in response.data
+
+
+def test_player_detail_page_returns_404_for_missing_player(client):
+    response = client.get("/players/999")
+
+    assert response.status_code == 404
+
+
+def test_players_page_links_to_player_detail(client, app):
+    with app.app_context():
+        team = Team(name="Player Link Test Team")
+        player = Player(
+            name="Player Link Test",
+            position="SS",
+            team=team
+        )
+        db.session.add(player)
+        db.session.commit()
+        player_id = player.id
+
+    response = client.get("/players")
+
+    assert response.status_code == 200
+    assert f'href="/players/{player_id}"'.encode() in response.data

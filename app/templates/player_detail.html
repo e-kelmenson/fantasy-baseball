@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ player.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ player.name }}</h1>
+
+<d1>
+    <dt>Position</dt>
+    <dd>{{ player.position }}</dd>
+
+    <dt>MLB team</dt>
+    <dd>{{ player.team.name }}</dd>
+</d1>
+
+<a href="{{ url_for('players.show_players') }}">Back to Players</a>
+
+{% endblock %}
