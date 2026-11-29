@@ -12,7 +12,7 @@ class User(db.Model, UserMixin):
     roster_entries = db.relationship(
         "RosterEntry",
         back_populates="user",
-        cascade="all, delete-orphan"
+        cascade="all, delete-orphan",
     )
 
 
@@ -28,6 +28,7 @@ class Player(db.Model):
     name = db.Column(db.String(100), nullable=False)
     position = db.Column(db.String(10), nullable=False)
     team_id = db.Column(db.Integer, db.ForeignKey('team.id'), nullable=False)
+    mlbam_id = db.Column(db.Integer, nullable=True)
 
     team = db.relationship("Team", back_populates="players")
     roster_entries = db.relationship(
@@ -36,7 +37,41 @@ class Player(db.Model):
         cascade="all, delete-orphan",
     )
 
+    batting_stats = db.relationship(
+        "BatterSeasonStats",
+        back_populates="player",
+        cascade="all, delete-orphan",
+        order_by="BatterSeasonStats.season",
+    )
 
+    __table_args__ = (
+        UniqueConstraint("mlbam_id", name="unique_player_mlbam_id"),
+    )
+
+
+class BatterSeasonStats(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    player_id = db.Column(db.Integer, db.ForeignKey("player.id"), nullable=False)
+    season = db.Column(db.Integer, nullable=False)
+
+    plate_appearances = db.Column(db.Integer, nullable=True)
+    balls_in_play = db.Column(db.Integer, nullable=True)
+    batting_average = db.Column(db.Float, nullable=True)
+    expected_batting_average = db.Column(db.Float, nullable=True)
+    slugging_percentage = db.Column(db.Float, nullable=True)
+    expected_slugging_percentage = db.Column(db.Float, nullable=True)
+    woba = db.Column(db.Float, nullable=True)
+    expected_woba = db.Column(db.Float, nullable=True)
+
+    player = db.relationship("Player", back_populates="batting_stats")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "player_id",
+            "season",
+            name="unique_player_batter_season_stats",
+        ),
+    )
 
 class RosterEntry(db.Model):
     id = db.Column(db.Integer, primary_key=True)

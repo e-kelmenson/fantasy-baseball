@@ -13,6 +13,43 @@
     <dd>{{ player.team.name }}</dd>
 </d1>
 
+<h2>Batting stats by season</h2>
+
+{% if player.batting_stats %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Season</th>
+            <th>Plate appearances</th>
+            <th>BA</th>
+            <th>xBA</th>
+            <th>SLG</th>
+            <th>xSLG</th>
+            <th>wOBA</th>
+            <th>xwOBA</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stats in player.batting_stats %}
+        <tr>
+            <td> {{ stats.season }}</td>
+            <td> {{ stats.plate_appearances }}</td>
+            <td>{{ "%.3f"|format(stats.batting_average) if stats.batting_average is not none else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.expected_batting_average) if stats.expected_batting_average is not none else
+                "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.slugging_percentage) if stats.slugging_percentage is not none else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.expected_slugging_percentage) if stats.expected_slugging_percentage is not none
+                else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.woba) if stats.woba is not none else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.expected_woba) if stats.expected_woba is not none else "N/A" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No batting stats have been added for this player yet.</p>
+{% endif %}
+
 <a href="{{ url_for('players.show_players') }}">Back to Players</a>
 
 {% endblock %}

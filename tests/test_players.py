@@ -1,5 +1,5 @@
 from app import db
-from app.models import Player, Team
+from app.models import BatterSeasonStats, Player, Team
 
 
 def test_players_page_searches_by_name(client, app): 
@@ -32,8 +32,8 @@ def test_players_page_filters_by_position(client, app):
             db.session.commit()
 
     response = client.get(
-         "players",
-         query_string={"position": "OF"},
+        "/players",
+        query_string={"position": "OF"},
     )
 
     assert response.status_code == 200
@@ -50,14 +50,14 @@ def test_players_page_combines_search_and_position_filters(client, app):
         db.session.add_all([player1, player2])
         db.session.commit()
     
-        response = client.get(
-             "/players",
-             query_string={"search": "Aaron", "position": "OF"},
-        )
+    response = client.get(
+        "/players",
+        query_string={"search": "Aaron", "position": "OF"},
+    )
 
-        assert response.status_code == 200
-        assert b"Aaron Judge" in response.data
-        assert b"Aaron Hicks" not in response.data
+    assert response.status_code == 200
+    assert b"Aaron Judge" in response.data
+    assert b"Aaron Hicks" not in response.data
 
 
 def test_player_detail_page_shows_player_info(client, app):
@@ -66,7 +66,7 @@ def test_player_detail_page_shows_player_info(client, app):
         player = Player(
             name="Detail Page Player",
             position="OF",
-            team=team
+            team=team,
         )
         db.session.add(player)
         db.session.commit()
@@ -92,7 +92,7 @@ def test_players_page_links_to_player_detail(client, app):
         player = Player(
             name="Player Link Test",
             position="SS",
-            team=team
+            team=team,
         )
         db.session.add(player)
         db.session.commit()
@@ -102,3 +102,68 @@ def test_players_page_links_to_player_detail(client, app):
 
     assert response.status_code == 200
     assert f'href="/players/{player_id}"'.encode() in response.data
+
+
+def test_player_can_have_batting_stats_for_a_season(app):
+    with app.app_context():
+        team = Team(name="Stats Test Team")
+        player = Player(
+            name="Stats Test Player",
+            position="OF",
+            mlbam_id=123456,
+            team=team,
+        )
+        stats = BatterSeasonStats(
+            player=player,
+            season=2025,
+            plate_appearances=650,
+            balls_in_play=400,
+            batting_average=0.300,
+            expected_batting_average=0.280,
+            slugging_percentage=0.600,
+            expected_slugging_percentage=0.550,
+            woba=0.400,
+            expected_woba=0.380,
+        )
+
+        db.session.add(stats)
+        db.session.commit()
+
+        assert stats.player.mlbam_id == 123456
+        assert player.batting_stats[0].season == 2025
+        assert player.batting_stats[0].expected_woba == 0.380
+
+
+def test_player_detail_page_shows_batting_stats(client, app):
+    with app.app_context():
+        team = Team(name="Stats Detail Test Team")
+        player = Player(
+            name="Stats Detail Test Player",
+            position="OF",
+            mlbam_id=123456,
+            team=team,
+        )
+        stats = BatterSeasonStats(
+            player=player,
+            season=2025,
+            plate_appearances=650,
+            balls_in_play=400,
+            batting_average=0.300,
+            expected_batting_average=0.280,
+            slugging_percentage=0.600,
+            expected_slugging_percentage=0.550,
+            woba=0.400,
+            expected_woba=0.380,
+        )
+        db.session.add(stats)
+        db.session.commit()
+        player_id = player.id
+
+    response = client.get(f"/players/{player_id}")
+
+    assert response.status_code == 200
+    assert b"2025" in response.data
+    assert b"650" in response.data
+    assert b"0.300" in response.data
+    assert b"0.280" in response.data
+    assert b"0.380" in response.data
