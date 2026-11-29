@@ -2,6 +2,30 @@
 {% block title %}Players{% endblock %}
 {% block content %}
 <h1>Players</h1>
+
+<form method="GET" action="{{ url_for('players.show_players') }}">
+    <label for="search">Search by player name</label>
+    <input type="text" id="search" name="search" value="{{ search }}">
+
+    <label for="position">Filter by position</label>
+    <select id="position" name="position">
+        <option value="" {% if not position %}selected{% endif %}>
+            All positions
+        </option>
+        <option value="C" {% if position=="C" %}selected{% endif %}>C</option>
+        <option value="1B" {% if position=="1B" %}selected{% endif %}>1B</option>
+        <option value="2B" {% if position=="2B" %}selected{% endif %}>2B</option>
+        <option value="3B" {% if position=="3B" %}selected{% endif %}>3B</option>
+        <option value="SS" {% if position=="SS" %}selected{% endif %}>SS</option>
+        <option value="OF" {% if position=="OF" %}selected{% endif %}>OF</option>
+        <option value="SP" {% if position=="SP" %}selected{% endif %}>SP</option>
+        <option value="RP" {% if position=="RP" %}selected{% endif %}>RP</option>
+        <option value="DH" {% if position=="DH" %}selected{% endif %}>DH</option>
+    </select>
+
+    <button type="submit">Apply filters</button>
+</form>
+
 <ul class="list-group">
     {% for player in players %}
     <li class="list-group-item">

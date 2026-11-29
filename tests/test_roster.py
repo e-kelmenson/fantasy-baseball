@@ -299,3 +299,5 @@ def test_roster_page_user_cannot_remove_another_users_player(client, app):
 
     first_user_roster = client.get("/roster")
     assert b"Roster Page Test Player" in first_user_roster.data
+
+
