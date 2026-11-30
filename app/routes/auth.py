@@ -6,55 +6,68 @@ from flask_login import login_user, login_required, logout_user, current_user
 
 auth_bp = Blueprint('auth', __name__)
 
-@auth_bp.route('/login', methods=['GET', 'POST'])
+@auth_bp.route("/login", methods=['GET', 'POST'])
 def login():
     if request.method == "POST":
-        email = request.form.get('email')
-        password = request.form.get('password')
-        user = User.query.filter_by(email=email).first()
-        if user:
-            if check_password_hash(user.password, password):
-                flash('Logged in successfully!', category='success')
-                login_user(user, remember=True)
-                return redirect(url_for('home'))
-            else:
-                flash('Incorrect password. Please try again.', category='error')
+        email = (request.form.get("email") or "").strip().lower()
+        password = request.form.get("password") or ""
+
+        if not email or not password:
+            flash("Please enter your email and password.", category="error")
         else:
-            flash('No account found with that email.', category='error')
-    return render_template('login.html', user=current_user)
+            user = User.query.filter_by(email=email).first()
+
+            if user is None or not check_password_hash(user.password, password):
+                flash("Email or password is incorrect.", category="error")
+            else:
+                flash("Logged in successfully!", category='success')
+                login_user(user, remember=True)
+                return redirect(url_for("home"))
+
+    return render_template("login.html", user=current_user)
 
 
-@auth_bp.route('/logout')
+@auth_bp.route("/logout")
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for('auth.login'))
+    return redirect(url_for("auth.login"))
 
 
-@auth_bp.route('/sign-up', methods=['GET', 'POST'])
+@auth_bp.route("/sign-up", methods=['GET', 'POST'])
 def sign_up():
     if request.method == 'POST':
-        email = request.form.get('email')
-        firstName = request.form.get('firstName')
-        password1 = request.form.get('password1')
-        password2 = request.form.get('password2')
+        email = (request.form.get("email") or "").strip().lower()
+        first_name = (request.form.get("firstName") or "").strip()
+        password1 = request.form.get("password1") or ""
+        password2 = request.form.get("password2") or ""
 
-        user = User.query.filter_by(email=email).first()
-        if user:
-            flash('An account with this email already exists. Please log in.', category='error')
+        if not email or not first_name or not password1 or not password2:
+            flash("Please fill out all fields.", category="error")
         elif len(email) < 4:
-            flash('Email must be at least 4 characters.', category='error')
-        elif len(firstName) < 2:
-            flash('First name must be at least 2 characters.', category='error')
+            flash("Email must be at least 4 characters.", category="error")
+        elif len(email) > 150:
+            flash("Email must be at most 150 characters.", category="error")
+        elif len(first_name) < 2:
+            flash("First name must be at least 2 characters.", category="error")
+        elif len(first_name) > 150:
+            flash("First name must be at most 150 characters.", category="error")
         elif password1 != password2:
-            flash('Passwords do not match. Please try again.', category='error')
+            flash("Passwords do not match. Please try again.", category="error")
         elif len(password1) < 7:
-            flash('Password must be at least 7 characters.', category='error')
+            flash("Password must be at least 7 characters.", category="error")
+        elif User.query.filter_by(email=email).first():
+            flash("An account with this email already exists. Please log in.", category="error")
+
         else:
-            new_user = User(email=email, first_name=firstName, password=generate_password_hash(password1, method='pbkdf2:sha256'))
+            new_user = User(
+                email=email, 
+                first_name=first_name, 
+                password=generate_password_hash(password1, method='pbkdf2:sha256'),
+            )
             db.session.add(new_user)
             db.session.commit()
-            flash('Account created successfully!', category='success')
+            flash("Account created successfully!", category="success")
             login_user(new_user, remember=True)
-            return redirect(url_for('home'))
-    return render_template('signup.html', user=current_user)
+            return redirect(url_for("home"))
+    return render_template("signup.html", user=current_user)
