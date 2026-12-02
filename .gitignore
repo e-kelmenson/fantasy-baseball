@@ -23,3 +23,6 @@ venv/
 *.egg-info/
 dist/
 build/
+
+# Downloaded Lahman source data
+/data/lahman/
