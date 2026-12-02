@@ -1,5 +1,5 @@
 from app import db
-from app.models import BatterSeasonStats, Player, Team
+from app.models import BatterSeasonStats, PitcherSeasonStats, Player, Team
 
 
 def test_players_page_searches_by_name(client, app): 
@@ -167,3 +167,39 @@ def test_player_detail_page_shows_batting_stats(client, app):
     assert b"0.300" in response.data
     assert b"0.280" in response.data
     assert b"0.380" in response.data
+
+
+def test_player_detail_page_shows_pitching_stats(client, app):
+    with app.app_context():
+        team = Team(name="Pitching Stats Test Team")
+        player = Player(
+            name="Pitching Stats Test Player",
+            position="SP",
+            mlbam_id=123457,
+            team=team
+        )
+        stats = PitcherSeasonStats(
+            player=player,
+            season=2026,
+            plate_appearances_faced=894,
+            balls_in_play_allowed=673,
+            batting_average_allowed=0.248,
+            expected_batting_average_allowed=0.250,
+            slugging_percentage_allowed=0.389,
+            expected_slugging_percentage_allowed=0.376,
+            woba_allowed=0.306,
+            expected_woba_allowed=0.301,
+            era=3.87,
+            expected_era=3.81,
+        )
+        db.session.add(stats)
+        db.session.commit()
+        player_id = player.id
+
+    response = client.get(f"/players/{player_id}")
+
+    assert response.status_code == 200
+    assert b"Pitching stats by season" in response.data
+    assert b"2026" in response.data
+    assert b"3.87" in response.data
+    assert b"3.81" in response.data

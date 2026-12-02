@@ -44,6 +44,13 @@ class Player(db.Model):
         order_by="BatterSeasonStats.season",
     )
 
+    pitching_stats = db.relationship(
+        "PitcherSeasonStats",
+        back_populates="player",
+        cascade="all, delete-orphan",
+        order_by="PitcherSeasonStats.season"
+    )
+
     __table_args__ = (
         UniqueConstraint("mlbam_id", name="unique_player_mlbam_id"),
     )
@@ -53,6 +60,20 @@ class BatterSeasonStats(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     player_id = db.Column(db.Integer, db.ForeignKey("player.id"), nullable=False)
     season = db.Column(db.Integer, nullable=False)
+
+    games = db.Column(db.Integer, nullable=True)
+    at_bats = db.Column(db.Integer, nullable=True)
+    runs = db.Column(db.Integer, nullable=True)
+    hits = db.Column(db.Integer, nullable=True)
+    doubles = db.Column(db.Integer, nullable=True)
+    triples = db.Column(db.Integer, nullable=True)
+    home_runs = db.Column(db.Integer, nullable=True)
+    runs_batted_in = db.Column(db.Integer, nullable=True)
+    walks = db.Column(db.Integer, nullable=True)
+    strikeouts = db.Column(db.Integer, nullable=True)
+    stolen_bases = db.Column(db.Integer, nullable=True)
+    on_base_percentage = db.Column(db.Float, nullable=True)
+    ops = db.Column(db.Float, nullable=True)
 
     plate_appearances = db.Column(db.Integer, nullable=True)
     balls_in_play = db.Column(db.Integer, nullable=True)
@@ -72,6 +93,52 @@ class BatterSeasonStats(db.Model):
             name="unique_player_batter_season_stats",
         ),
     )
+
+
+class PitcherSeasonStats(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    player_id = db.Column(db.Integer, db.ForeignKey("player.id"), nullable=False)
+    season = db.Column(db.Integer, nullable=False)
+
+    plate_appearances_faced = db.Column(db.Integer, nullable=True)
+    balls_in_play_allowed = db.Column(db.Integer, nullable=True)
+    batting_average_allowed = db.Column(db.Float, nullable=True)
+    expected_batting_average_allowed = db.Column(db.Float, nullable=True)
+    slugging_percentage_allowed = db.Column(db.Float, nullable=True)
+    expected_slugging_percentage_allowed = db.Column(db.Float, nullable=True)
+    woba_allowed = db.Column(db.Float, nullable=True)
+    expected_woba_allowed = db.Column(db.Float, nullable=True)
+    era = db.Column(db.Float, nullable=True)
+    expected_era = db.Column(db.Float, nullable=True)
+
+    games_appeared = db.Column(db.Integer, nullable=True)
+    games_started = db.Column(db.Integer, nullable=True)
+    wins = db.Column(db.Integer, nullable=True)
+    losses = db.Column(db.Integer, nullable=True)
+    saves = db.Column(db.Integer, nullable=True)
+
+    outs_pitched = db.Column(db.Integer, nullable=True)
+    hits_allowed = db.Column(db.Integer, nullable=True)
+    earned_runs_allowed = db.Column(db.Integer, nullable=True)
+    walks_allowed = db.Column(db.Integer, nullable=True)
+    strikeouts = db.Column(db.Integer, nullable=True)
+    home_runs_allowed = db.Column(db.Integer, nullable=True)
+
+    whip = db.Column(db.Float, nullable=True)
+    war = db.Column(db.Float, nullable=True)
+    era_plus = db.Column(db.Float, nullable=True)
+
+
+    player = db.relationship("Player", back_populates="pitching_stats")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "player_id",
+            "season",
+            name="unique_player_pitcher_season_stats",
+        ),
+    )
+
 
 class RosterEntry(db.Model):
     id = db.Column(db.Integer, primary_key=True)
