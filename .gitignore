@@ -18,6 +18,7 @@ venv/
 # OS and editor-specific
 .vscode/
 .idea/
+.VSCodeCounter/
 
 # Python packaging
 *.egg-info/
@@ -26,3 +27,4 @@ build/
 
 # Downloaded Lahman source data
 /data/lahman/
+
