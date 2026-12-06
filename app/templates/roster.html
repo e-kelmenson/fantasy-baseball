@@ -3,6 +3,25 @@
 {% block content %}
 <h1>My Roster</h1>
 
+<section class="roster-overview">
+    <h2>Roster overview</h2>
+
+    <p>Total players: {{ roster_size }}</p>
+    <p>Hitters: {{ hitter_count }}</p>
+    <p>Pitchers: {{ pitcher_count }}</p>
+
+    <h3>Players by position</h3>
+    {% if position_counts %}
+    <ul>
+        {% for position, count in position_counts.items() %}
+        <li>{{ position }}: {{ count }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No players on your roster yet.</p>
+    {% endif %}
+</section>
+
 {% if roster_entries %}
 <ul class="list-group">
     {% for entry in roster_entries %}

@@ -7,6 +7,8 @@ from ..models import Player, RosterEntry
 
 roster_bp = Blueprint("roster", __name__)
 
+PITCHER_POSITIONS = {"SP", "RP", "P"}
+
 
 @roster_bp.route("/roster")
 @login_required
@@ -18,7 +20,28 @@ def show_roster():
         .all()
     )
 
-    return render_template("roster.html", roster_entries=roster_entries)
+    position_counts = {}
+    pitcher_count = 0
+
+    for entry in roster_entries:
+        position = entry.player.position
+        position_counts[position] = position_counts.get(position, 0) + 1
+
+        if position in PITCHER_POSITIONS:
+            pitcher_count += 1
+
+    roster_size = len(roster_entries)
+    hitter_count = roster_size - pitcher_count
+    position_counts = dict(sorted(position_counts.items()))
+
+    return render_template(
+        "roster.html", 
+        roster_entries=roster_entries,
+        roster_size=roster_size,
+        hitter_count=hitter_count,
+        pitcher_count=pitcher_count,
+        position_counts=position_counts,
+    )
 
 
 @roster_bp.route("/roster/add/<int:player_id>", methods=["POST"])

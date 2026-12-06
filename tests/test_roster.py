@@ -301,3 +301,38 @@ def test_roster_page_user_cannot_remove_another_users_player(client, app):
     assert b"Roster Page Test Player" in first_user_roster.data
 
 
+def test_roster_page_shows_roster_summary_and_position_counts(client, app):
+    client.post(
+        "/sign-up",
+        data={
+            "email": "roster-summary@example.com",
+            "firstName": "Roster Summary",
+            "password1": "practice-password",
+            "password2": "practice-password",
+        },
+    )
+
+    with app.app_context():
+        team = Team(name="Roster Summary Test Team")
+        players = [
+            Player(name="Summary Outfielder", position="OF", team=team),
+            Player(name="Summary Shortstop", position="SS", team=team),
+            Player(name="Summary Pitcher", position="SP", team=team),
+        ]
+        db.session.add_all(players)
+        db.session.commit()
+        player_ids = [player.id for player in players]
+
+        for player_id in player_ids:
+            client.post(f"/roster/add/{player_id}")
+
+        response = client.get("/roster")
+
+        assert response.status_code == 200
+        assert b"Roster overview" in response.data
+        assert b"Total players: 3" in response.data
+        assert b"Hitters: 2" in response.data
+        assert b"Pitchers: 1" in response.data
+        assert b"OF: 1" in response.data
+        assert b"SS: 1" in response.data
+        assert b"SP: 1" in response.data
