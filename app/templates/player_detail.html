@@ -5,13 +5,13 @@
 {% block content %}
 <h1>{{ player.name }}</h1>
 
-<d1>
+<dl>
     <dt>Position</dt>
     <dd>{{ player.position }}</dd>
 
     <dt>MLB team</dt>
     <dd>{{ player.team.name }}</dd>
-</d1>
+</dl>
 
 <h2>Batting stats by season</h2>
 
@@ -48,6 +48,104 @@
 </table>
 {% else %}
 <p>No batting stats have been added for this player yet.</p>
+{% endif %}
+
+<h2>Pitching stats by season</h2>
+
+{% if player.pitching_stats %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Season</th>
+            <th>G</th>
+            <th>GS</th>
+            <th>W</th>
+            <th>L</th>
+            <th>SV</th>
+            <th>IP</th>
+            <th>H</th>
+            <th>ER</th>
+            <th>HR</th>
+            <th>BB</th>
+            <th>SO</th>
+            <th>ERA</th>
+            <th>xERA</th>
+            <th>ERA+</th>
+            <th>WHIP</th>
+            <th>WAR</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stats in player.pitching_stats %}
+        <tr>
+            <td>{{ stats.season }}</td>
+            <td>{{ stats.games_appeared if stats.games_appeared is not none else "N/A" }}</td>
+            <td>{{ stats.games_started if stats.games_started is not none else "N/A" }}</td>
+            <td>{{ stats.wins if stats.wins is not none else "N/A" }}</td>
+            <td>{{ stats.losses if stats.losses is not none else "N/A" }}</td>
+            <td>{{ stats.saves if stats.saves is not none else "N/A" }}</td>
+            <td>
+                {% if stats.outs_pitched is not none %}
+                {{ stats.outs_pitched // 3 }}.{{ stats.outs_pitched % 3 }}
+                {% else %}
+                N/A
+                {% endif %}
+            </td>
+            <td>{{ stats.hits_allowed if stats.hits_allowed is not none else "N/A" }}</td>
+            <td>{{ stats.earned_runs_allowed if stats.earned_runs_allowed is not none else "N/A" }}</td>
+            <td>{{ stats.home_runs_allowed if stats.home_runs_allowed is not none else "N/A" }}</td>
+            <td>{{ stats.walks_allowed if stats.walks_allowed is not none else "N/A" }}</td>
+            <td>{{ stats.strikeouts if stats.strikeouts is not none else "N/A" }}</td>
+            <td>{{ "%.2f"|format(stats.era) if stats.era is not none else "N/A" }}</td>
+            <td>{{ "%.2f"|format(stats.expected_era) if stats.expected_era is not none else "N/A" }}</td>
+            <td>{{ "%.1f"|format(stats.era_plus) if stats.era_plus is not none else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.whip) if stats.whip is not none else "N/A" }}</td>
+            <td>{{ "%.2f"|format(stats.war) if stats.war is not none else "N/A" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Season</th>
+            <th>PA faced</th>
+            <th>BIP allowed</th>
+            <th>BAA</th>
+            <th>xBAA</th>
+            <th>SLG allowed</th>
+            <th>xSLG allowed</th>
+            <th>wOBA allowed</th>
+            <th>xWOBA allowed</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stats in player.pitching_stats %}
+        <tr>
+            <td> {{ stats.season }}</td>
+            <td> {{ stats.plate_appearances_faced }}</td>
+            <td>{{ "%.3f"|format(stats.balls_in_play_allowed) if stats.balls_in_play_allowed is not none else "N/A" }}
+            </td>
+            <td>{{ "%.3f"|format(stats.batting_average_allowed) if stats.batting_average_allowed is not none else "N/A"
+                }}</td>
+            <td>{{ "%.3f"|format(stats.expected_batting_average_allowed) if stats.expected_batting_average_allowed is
+                not none else
+                "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.slugging_percentage_allowed) if stats.slugging_percentage_allowed is not none
+                else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.expected_slugging_percentage_allowed) if
+                stats.expected_slugging_percentage_allowed is not none
+                else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.woba_allowed) if stats.woba_allowed is not none else "N/A" }}</td>
+            <td>{{ "%.3f"|format(stats.expected_woba_allowed) if stats.expected_woba_allowed is not none else "N/A" }}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No pitching stats have been added for this player yet.</p>
 {% endif %}
 
 <a href="{{ url_for('players.show_players') }}">Back to Players</a>

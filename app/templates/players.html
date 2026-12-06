@@ -3,48 +3,148 @@
 {% block content %}
 <h1>Players</h1>
 
+<p>
+    <a class="btn btn-primary" href="{{ url_for('players.compare_players') }}">
+        Compare players
+    </a>
+</p>
+
 <form method="GET" action="{{ url_for('players.show_players') }}">
-    <label for="search">Search by player name</label>
+    <label for="player_type">Player type</label>
+    <select id="player_type" name="player_type">
+        <option value="hitter" {% if player_type=="hitter" %}selected{% endif %}>
+            Hitters
+        </option>
+        <option value="pitcher" {% if player_type=="pitcher" %}selected{% endif %}>
+            Pitchers
+        </option>
+    </select>
+
+
+    <label for="search">Search by name</label>
     <input type="text" id="search" name="search" value="{{ search }}">
 
-    <label for="position">Filter by position</label>
+    <label for="position">Position</label>
     <select id="position" name="position">
-        <option value="" {% if not position %}selected{% endif %}>
-            All positions
+        <option value="">All positions</option>
+        {% for option in position_options %}
+        <option value="{{ option }}" {% if position==option %}selected{% endif %}>
+            {{ option }}
         </option>
-        <option value="C" {% if position=="C" %}selected{% endif %}>C</option>
-        <option value="1B" {% if position=="1B" %}selected{% endif %}>1B</option>
-        <option value="2B" {% if position=="2B" %}selected{% endif %}>2B</option>
-        <option value="3B" {% if position=="3B" %}selected{% endif %}>3B</option>
-        <option value="SS" {% if position=="SS" %}selected{% endif %}>SS</option>
-        <option value="OF" {% if position=="OF" %}selected{% endif %}>OF</option>
-        <option value="SP" {% if position=="SP" %}selected{% endif %}>SP</option>
-        <option value="RP" {% if position=="RP" %}selected{% endif %}>RP</option>
-        <option value="DH" {% if position=="DH" %}selected{% endif %}>DH</option>
+        {% endfor %}
+    </select>
+
+    <label for="season">Season</label>
+    <select id="season" name="season">
+        {% for available_seasons in seasons %}
+        <option value="{{ available_season }}" {% if season==available_season %}selected{% endif %}>
+            {{ available_season }}
+        </option>
+        {% endfor %}
     </select>
 
     <button type="submit">Apply filters</button>
 </form>
 
-<ul class="list-group">
-    {% for player in players %}
-    <li class="list-group-item">
-        <strong>
-            <a href="{{ url_for('players.show_player', player_id=player.id) }}">
-                {{ player.name }}
-            </a>
-        </strong>
-        — {{ player.position }}
-        — {{ player.team.name }}
 
-        <form method="POST" action="{{ url_for('roster.add_player', player_id=player.id) }}">
-            <button type="submit" class="btn btn-primary btn-sm">
-                Add to roster
-            </button>
-        </form>
-    </li>
-    {% else %}
-    <li class="list-group-item">No players have been added yet.</li>
-    {% endfor %}
-</ul>
+{% if player_type == "hitter" %}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Pos</th>
+                <th>AVG</th>
+                <th>HR</th>
+                <th>RBI</th>
+                <th>R</th>
+                <th>SB</th>
+                <th>OPS</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for player, stats in player_rows %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('players.show_player', player_id=player.id) }}">
+                        {{ player.name }}
+                    </a>
+                </td>
+                <td>{{ player.team.name }}</td>
+                <td>{{ player.position }}</td>
+                <td>{{ "%.3f"|format(stats.batting_average) if stats and stats.batting_average is not none else "N/A" }}
+                </td>
+                <td>{{ stats.home_runs if stats and stats.home_runs is not none else "N/A" }}</td>
+                <td>{{ stats.runs_batted_in if stats and stats.runs_batted_in is not none else "N/A" }}</td>
+                <td>{{ stats.runs if stats and stats.runs is not none else "N/A" }}</td>
+                <td>{{ stats.stolen_bases if stats and stats.stolen_bases is not none else "N/A" }}</td>
+                <td>{{ "%.3f"|format(stats.ops) if stats and stats.ops is not none else "N/A" }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('roster.add_player', player_id=player.id) }}">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            Add to roster
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10">No matching hitter found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Pos</th>
+                <th>W</th>
+                <th>L</th>
+                <th>SV</th>
+                <th>SO</th>
+                <th>ERA</th>
+                <th>WHIP</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for player, stats in player_rows %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('players.show_player', player_id=player.id) }}">
+                        {{ player.name }}
+                    </a>
+                </td>
+                <td>{{ player.team.name }}</td>
+                <td>{{ player.position }}</td>
+                <td>{{ stats.wins if stats and stats.wins is not none else "N/A" }}</td>
+                <td>{{ stats.losses if stats and stats.losses is not none else "N/A" }}</td>
+                <td>{{ stats.saves if stats and stats.saves is not none else "N/A" }}</td>
+                <td>{{ stats.strikeouts if stats and stats.strikeouts is not none else "N/A" }}</td>
+                <td>{{ "%.2f"|format(stats.era) if stats and stats.era is not none else "N/A" }}</td>
+                <td>{{ "%.3f"|format(stats.whip) if stats and stats.whip is not none else "N/A" }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('roster.add_player', player_id=player.id) }}">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            Add to roster
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10">No matching pitcher found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
 {% endblock %}
