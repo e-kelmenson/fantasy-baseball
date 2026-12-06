@@ -203,3 +203,74 @@ def test_player_detail_page_shows_pitching_stats(client, app):
     assert b"2026" in response.data
     assert b"3.87" in response.data
     assert b"3.81" in response.data
+
+
+def test_players_page_shows_hitter_stats_in_a_table(client, app):
+    with app.app_context():
+        team = Team(name="Hitter Table Test Team")
+        player = Player(
+            name="Hitter Table Test Player",
+            position="OF",
+            team=team,
+        )
+        stats = BatterSeasonStats(
+            player=player,
+            season=2025,
+            batting_average=0.300,
+            home_runs=25,
+            runs_batted_in=80,
+            runs=70,
+            stolen_bases=10,
+            ops=0.900,
+        )
+
+        db.session.add_all([player, stats])
+        db.session.commit()
+
+    response = client.get(
+        "/players",
+        query_string={"player_type": "hitter", "season": 2025},
+    )
+
+    assert response.status_code == 200
+    assert b"<table" in response.data
+    assert b"Hitter Table Test Player" in response.data
+    assert b"AVG" in response.data
+    assert b"HR" in response.data
+    assert b"0.300" in response.data
+    assert b"25" in response.data
+
+
+def test_players_page_shows_pitcher_stats_in_a_table(client, app):
+    with app.app_context():
+        team = Team(name="Pitcher Table Test Team")
+        player = Player(
+            name="Pitcher Table Test Player",
+            position="SP",
+            team=team,
+        )
+        stats = PitcherSeasonStats(
+            player=player,
+            season=2025,
+            wins=12,
+            losses=6, 
+            strikeouts=180,
+            era=3.50,
+            whip=1.20,
+        )
+
+        db.session.add_all([player, stats])
+        db.session.commit()
+
+    response = client.get(
+        "/players",
+        query_string={"player_type": "pitcher", "season": 2025},
+    )
+
+    assert response.status_code == 200
+    assert b"<table" in response.data
+    assert b"Pitcher Table Test Player" in response.data
+    assert b"SO" in response.data
+    assert b"ERA" in response.data
+    assert b"180" in response.data
+    assert b"3.50" in response.data

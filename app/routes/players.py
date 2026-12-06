@@ -1,4 +1,5 @@
 from flask import Blueprint, abort, render_template, request
+from sqlalchemy import and_
 
 from .. import db
 from ..models import BatterSeasonStats, PitcherSeasonStats, Player
@@ -8,9 +9,50 @@ players_bp = Blueprint("players", __name__)
 @players_bp.route("/players")
 def show_players():
     search = request.args.get("search", "").strip()
+    player_type = request.args.get("player_type", "hitter").strip().lower()
     position = request.args.get("position", "").strip()
+    requested_season = request.args.get("season", type=int)
 
-    query = Player.query
+    if player_type not in {"hitter", "pitcher"}:
+        player_type = "hitter"
+
+    if player_type == "pitcher":
+        stats_model = PitcherSeasonStats
+        position_options = ("SP", "RP")
+    else:
+        stats_model = BatterSeasonStats
+        position_options = ("C", "1B", "2B", "3B", "SS", "OF", "DH")
+
+    seasons = [
+        row[0]
+        for row in (
+            db.session.query(stats_model.season)
+            .distinct()
+            .order_by(stats_model.season.desc())
+            .all()
+        )
+    ]
+
+    if requested_season in seasons:
+        season = requested_season
+    else:
+        season = seasons[0] if seasons else None
+
+    if position not in position_options:
+        position = ""
+
+    query = (
+        db.session.query(Player, stats_model)
+        .outerjoin(
+            stats_model,
+            and_(
+                stats_model.player_id == Player.id,
+                stats_model.season == season,
+            ),
+        )
+        .filter(Player.position.in_(position_options))
+    )
+
 
     if search:
         query = query.filter(Player.name.ilike(f"%{search}%"))
@@ -18,9 +60,18 @@ def show_players():
     if position:
         query = query.filter(Player.position == position)
 
-    players = query.order_by(Player.name).all()
+    player_rows = query.order_by(Player.name).all()
 
-    return render_template("players.html", players=players, search=search, position=position)
+    return render_template(
+        "players.html", 
+        player_rows=player_rows, 
+        search=search, 
+        player_type=player_type,
+        position=position,
+        position_options=position_options,
+        seasons=seasons,
+        season=season,
+    )
 
 
 @players_bp.route("/players/<int:player_id>")
