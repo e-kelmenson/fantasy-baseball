@@ -80,3 +80,11 @@ def test_player_comparison_page_offers_players_to_select(client, app):
     assert b"Aaron Judge" in response.data
     assert b'name="player1"' in response.data
     assert b'name="player2"' in response.data
+
+
+def test_players_page_links_to_comparison_page(client):
+    response = client.get("/players")
+
+    assert response.status_code == 200
+    assert b"Compare players" in response.data
+    assert b'href="/players/compare"' in response.data
