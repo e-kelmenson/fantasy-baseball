@@ -1,0 +1,476 @@
+:root {
+    color-scheme: dark;
+    --page-bg: #11151c;
+    --sidebar-bg: #151a22;
+    --surface: #1b222d;
+    --surface-raised: #222b38;
+    --border: #303b4b;
+    --text: #edf2f8;
+    --muted: #a5b1c1;
+    --blue: #4b8df8;
+    --blue-hover: #3478e8;
+    --green: #36c98f;
+    --danger: #ff7777;
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+
+a {
+    color: #80b2ff;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #b0d0ff;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.app-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 24px 16px 18px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 10px 28px;
+    color: var(--text);
+}
+
+.brand:hover {
+    color: var(--text);
+}
+
+.brand-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #38557d;
+    border-radius: 12px;
+    background: #1b2a3e;
+    font-size: 23px;
+}
+
+.brand-name {
+    display: grid;
+    line-height: 1.05;
+}
+
+.brand-name strong {
+    font-size: 16px;
+    letter-spacing: 0.02em;
+}
+
+.brand-name span {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav-heading {
+    margin: 6px 10px 5px;
+    color: #7e8b9d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.nav-heading-spaced {
+    margin-top: 26px;
+}
+
+.sidebar-link {
+    display: block;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #c3ccda;
+    font-size: 14px;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.sidebar-link:hover {
+    background: var(--surface-raised);
+    color: var(--text);
+}
+
+.sidebar-link.is-active {
+    border-color: #356fc4;
+    background: linear-gradient(100deg, #245bb0, #3478d2);
+    color: #fff;
+    font-weight: 600;
+}
+
+.sidebar-account {
+    display: grid;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.account-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 8px;
+}
+
+.account-avatar {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: #34445b;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.account-name {
+    overflow-wrap: anywhere;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.account-action {
+    color: var(--muted);
+}
+
+.page-column {
+    min-width: 0;
+}
+
+.topbar {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 36px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(21, 26, 34, 0.72);
+}
+
+.topbar-label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.topbar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.main-content {
+    padding: 34px 36px 56px;
+}
+
+.content-container {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+}
+
+.main-content h1 {
+    margin: 0 0 10px;
+    color: var(--text);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.main-content h2,
+.main-content h3 {
+    margin-top: 28px;
+    margin-bottom: 14px;
+    color: var(--text);
+    font-weight: 650;
+}
+
+.main-content p,
+.main-content dl,
+.main-content li {
+    color: #c6cfdb;
+}
+
+.main-content dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 7px 16px;
+}
+
+.main-content dt {
+    color: var(--muted);
+}
+
+.main-content dd {
+    margin: 0;
+}
+
+.main-content .list-group {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.main-content .list-group-item {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.main-content .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+    --bs-table-hover-bg: rgba(75, 141, 248, 0.08);
+    margin-bottom: 24px;
+    vertical-align: middle;
+}
+
+.main-content .table thead th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.main-content .table td {
+    white-space: nowrap;
+}
+
+.main-content .form-control,
+.main-content .form-select {
+    min-height: 42px;
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+.main-content .form-control::placeholder {
+    color: #8794a5;
+}
+
+.main-content .form-select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.main-content .btn-primary {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #fff;
+    font-weight: 600;
+}
+
+.main-content .btn-primary:hover {
+    border-color: var(--blue-hover);
+    background: var(--blue-hover);
+}
+
+.main-content .btn-outline-primary {
+    border-color: #477fc9;
+    color: #9fc5ff;
+}
+
+.main-content .btn-outline-primary:hover {
+    background: #244b7c;
+    color: white;
+}
+
+.flash-area {
+    display: grid;
+    gap: 10px;
+    padding: 18px 36px 0;
+}
+
+.flash-message {
+    margin: 0 auto;
+    width: min(100%, 1440px);
+    border-radius: 10px;
+}
+
+.alert-success {
+    border-color: #236748;
+    background: #153b2d;
+    color: #c4f4dd;
+}
+
+.alert-danger {
+    border-color: #744044;
+    background: #402326;
+    color: #ffd1d1;
+}
+
+.btn-close-white {
+    filter: brightness(0) invert(1);
+}
+
+@media (max-width: 800px) {
+    .app-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        padding: 12px 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+        padding: 2px 4px 12px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .nav-heading,
+    .nav-heading-spaced {
+        display: none;
+    }
+
+    .sidebar-link {
+        padding: 9px 10px;
+        font-size: 13px;
+    }
+
+    .sidebar-account {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 10px;
+        padding-top: 10px;
+    }
+
+    .account-summary {
+        padding: 2px 6px;
+    }
+
+    .topbar {
+        min-height: 52px;
+        padding: 0 18px;
+    }
+
+    .main-content {
+        padding: 26px 18px 40px;
+    }
+
+    .flash-area {
+        padding: 14px 18px 0;
+    }
+
+    
+}
+
+.player-profile {
+    margin-bottom: 28px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.player-profile .profile-label {
+    margin-bottom: 6px;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.player-profile h1 {
+    margin-bottom: 4px;
+}
+
+.player-profile .profile-subtitle {
+    margin-bottom: 22px;
+    color: var(--muted);
+}
+
+.player-bio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+.player-bio-item {
+    display: grid;
+    gap: 5px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-raised);
+}
+
+.player-bio-item span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.player-bio-item strong {
+    color: var(--text);
+    font-size: 15px;
+}
