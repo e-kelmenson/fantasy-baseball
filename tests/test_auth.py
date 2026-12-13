@@ -13,7 +13,7 @@ def test_signup_logs_user_in(client):
     )
 
     assert response.status_code == 200
-    assert b"Welcome to Fantasy Baseball" in response.data
+    assert b"My Dashboard" in response.data
 
     # The roster requires login, so we can also check that signup logged us in.
     roster_response = client.get("/roster")
