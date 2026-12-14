@@ -1,3 +1,8 @@
+def test_home_page_shows_for_guest_user(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert b"Welcome to Fantasy Baseball" in response.data
 
 
 def test_signup_logs_user_in(client):

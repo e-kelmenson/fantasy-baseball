@@ -1,15 +1,16 @@
 :root {
     color-scheme: dark;
-    --page-bg: #11151c;
-    --sidebar-bg: #151a22;
-    --surface: #1b222d;
-    --surface-raised: #222b38;
-    --border: #303b4b;
-    --text: #edf2f8;
-    --muted: #a5b1c1;
+    --page-bg: #15171a;
+    --sidebar-bg: #1b1e22;
+    --surface: #202328;
+    --surface-raised: #292d33;
+    --border: #383d45;
+    --text: #f1f3f5;
+    --muted: #a5adb8;
     --blue: #4b8df8;
     --blue-hover: #3478e8;
     --green: #36c98f;
+    --purple: #9875f5;
     --danger: #ff7777;
     --radius: 12px;
 }
@@ -647,6 +648,465 @@ select:focus-visible {
     }
 
     .dashboard-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.players-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.players-eyebrow {
+    margin-bottom: 6px;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.players-page-header h1 {
+    margin-bottom: 6px;
+}
+
+.players-subtitle {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+
+.player-filter-panel {
+    margin-bottom: 24px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.player-filter-panel h2 {
+    margin: 0 0 16px;
+    font-size: 17px;
+}
+
+.player-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 1.5fr)
+        repeat(2, minmax(130px, 0.8fr)) auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.player-filter-grid .form-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.player-filter-action {
+    display: flex;
+}
+
+.player-results-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.player-results-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.player-results-header span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+    .player-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .players-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .player-filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.roster-page-header,
+.roster-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.roster-page-header {
+    margin-bottom: 24px;
+}
+
+.roster-eyebrow {
+    margin-bottom: 6px;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.roster-subtitle,
+.roster-note {
+    color: var(--muted);
+}
+
+.roster-subtitle {
+    margin-bottom: 0;
+}
+
+.roster-overview,
+.roster-positions,
+.roster-player-section {
+    margin-bottom: 24px;
+}
+
+.roster-overview > h2,
+.roster-section-heading h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+}
+
+.roster-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.roster-summary-card {
+    display: grid;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.roster-summary-card span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.roster-summary-card strong {
+    color: var(--text);
+    font-size: 30px;
+    line-height: 1;
+}
+
+.roster-section-heading {
+    align-items: baseline;
+    margin-bottom: 14px;
+}
+
+.roster-section-heading h2 {
+    margin-bottom: 0;
+}
+
+.roster-section-heading .roster-eyebrow {
+    margin-bottom: 5px;
+}
+
+.roster-note {
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+.roster-position-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.roster-position-card {
+    display: grid;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.roster-position-card strong {
+    color: var(--text);
+    font-size: 18px;
+}
+
+.roster-position-card span,
+.roster-position-card small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.roster-position-card.is-covered {
+    border-color: rgba(54, 201, 143, 0.4);
+}
+
+.roster-position-card.is-covered small {
+    color: var(--green);
+}
+
+.roster-player-section {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.roster-player-table {
+    margin-bottom: 0;
+}
+
+.roster-player-table form {
+    margin: 0;
+}
+
+.roster-empty-state {
+    padding: 24px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: var(--surface-raised);
+}
+
+.roster-empty-state h3 {
+    margin-top: 0;
+    font-size: 16px;
+}
+
+@media (max-width: 800px) {
+    .roster-position-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .roster-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .roster-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .roster-position-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .roster-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+.comparison-page-header {
+    margin-bottom: 24px;
+}
+
+.comparison-page-header h1,
+.comparison-section-heading h2 {
+    margin: 0;
+}
+
+.comparison-page-header > p:last-child,
+.comparison-help {
+    color: var(--muted);
+}
+
+.comparison-eyebrow,
+.comparison-player-role {
+    margin: 0 0 6px;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.comparison-panel,
+.comparison-empty-state {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.comparison-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.comparison-season-tag {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.comparison-picker-grid,
+.comparison-player-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+}
+
+.comparison-picker label,
+.comparison-season-input label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.comparison-vs {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--blue);
+    border-radius: 50%;
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.comparison-form-footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.comparison-season-input {
+    width: min(180px, 100%);
+}
+
+.comparison-results {
+    margin-top: 24px;
+}
+
+.comparison-player-cards {
+    margin-bottom: 18px;
+}
+
+.comparison-player-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-raised);
+}
+
+.comparison-player-card h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.comparison-player-card p {
+    margin: 6px 0 0;
+    color: var(--muted);
+}
+
+.comparison-vs-results {
+    width: 48px;
+    height: 48px;
+}
+
+.comparison-table-panel {
+    margin-top: 18px;
+}
+
+.comparison-table {
+    margin-bottom: 0;
+}
+
+.comparison-table th:first-child {
+    color: var(--muted);
+}
+
+.comparison-table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison-leader {
+    color: var(--green) !important;
+    font-weight: 700;
+}
+
+.comparison-leader-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(54, 201, 143, 0.12);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.comparison-empty-state {
+    margin-top: 20px;
+    border-style: dashed;
+}
+
+.comparison-empty-state h2 {
+    margin-top: 0;
+    font-size: 18px;
+}
+
+.comparison-back-link {
+    display: inline-block;
+    margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+    .comparison-picker-grid,
+    .comparison-player-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .comparison-vs {
+        justify-self: center;
+        width: 38px;
+        height: 38px;
+    }
+
+    .comparison-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .comparison-season-input {
+        width: 100%;
+    }
+
+    .comparison-section-heading {
         align-items: flex-start;
         flex-direction: column;
     }

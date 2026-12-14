@@ -1,51 +1,81 @@
 {% extends "base.html" %}
 {% block title %}Players{% endblock %}
 {% block content %}
-<h1>Players</h1>
+<header class="players-page-header">
+    <div>
+        <p class="players-eyebrow">PLAYER POOL</p>
+        <h1>Players</h1>
+        <p class="players-subtitle">
+            Search and compare MLB players using season statistics.
+        </p>
+    </div>
 
-<p>
-    <a class="btn btn-primary" href="{{ url_for('players.compare_players') }}">
+    <a class="btn btn-outline-primary" href="{{ url_for('players.compare_players') }}">
         Compare players
     </a>
-</p>
+</header>
 
-<form method="GET" action="{{ url_for('players.show_players') }}">
-    <label for="player_type">Player type</label>
-    <select id="player_type" name="player_type">
-        <option value="hitter" {% if player_type=="hitter" %}selected{% endif %}>
-            Hitters
-        </option>
-        <option value="pitcher" {% if player_type=="pitcher" %}selected{% endif %}>
-            Pitchers
-        </option>
-    </select>
+<section class="player-filter-panel">
+    <h2>Player filters</h2>
 
+    <form method="GET" action="{{ url_for('players.show_players') }}">
+        <div class="player-filter-grid">
 
-    <label for="search">Search by name</label>
-    <input type="text" id="search" name="search" value="{{ search }}">
+            <div>
+                <label class="form-label" for="player_type">Player type</label>
+                <select class="form-select" id="player_type" name="player_type">
+                    <option value="hitter" {% if player_type=="hitter" %}selected{% endif %}>
+                        Hitters
+                    </option>
+                    <option value="pitcher" {% if player_type=="pitcher" %}selected{% endif %}>
+                        Pitchers
+                    </option>
+                </select>
+            </div>
 
-    <label for="position">Position</label>
-    <select id="position" name="position">
-        <option value="">All positions</option>
-        {% for option in position_options %}
-        <option value="{{ option }}" {% if position==option %}selected{% endif %}>
-            {{ option }}
-        </option>
-        {% endfor %}
-    </select>
+            <div>
+                <label class="form-label" for="search">Search by name</label>
+                <input class="form-control" type="search" name="search" value="{{ search }}"
+                    placeholder="Search players...">
+            </div>
 
-    <label for="season">Season</label>
-    <select id="season" name="season">
-        {% for available_seasons in seasons %}
-        <option value="{{ available_season }}" {% if season==available_season %}selected{% endif %}>
-            {{ available_season }}
-        </option>
-        {% endfor %}
-    </select>
+            <div>
+                <label class="form-label" for="position">Position</label>
+                <select class="form-select" id="position" name="position">
+                    <option value="">All positions</option>
+                    {% for option in position_options %}
+                    <option value="{{ option }}" {% if position==option %}selected{% endif %}>
+                        {{ option }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-    <button type="submit">Apply filters</button>
-</form>
+            <div>
+                <label class="form-label" for="season">Season</label>
+                <select class="form-select" id="season" name="season">
+                    {% for available_season in seasons %}
+                    <option value="{{ available_season }}" {% if season==available_season %}selected{% endif %}>
+                        {{ available_season }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
 
+            <div>
+                <div class="player-filter-action">
+                    <button class="btn btn-primary" type="submit">Apply filters</button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</section>
+
+<div class="player-results-header">
+    <h2>Player results</h2>
+    <span>Showing {{ player_rows|length }} players</span>
+</div>
 
 {% if player_type == "hitter" %}
 <div class="table-responsive">
