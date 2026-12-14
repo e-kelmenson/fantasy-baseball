@@ -99,6 +99,9 @@
                 </div>
             </form>
         </section>
+        {% if error_message %}
+        <div class="comparison-error" role="alert">{{ error_message }}</div>
+        {% endif %}
 
         {% if comparison_ready %}
         <section class="comparison-results" aria-labelledby="comparison-results-heading">
@@ -166,7 +169,7 @@
                 </div>
             </div>
         </section>
-        {% else %}
+        {% elif not error_message %}
         <div class="comparison-empty-state">
             <h2>Ready when you are</h2>
             <p>Select two players and a season above to see their stats side by side.</p>
