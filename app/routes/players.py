@@ -125,8 +125,29 @@ def compare_players():
     player1_is_pitcher = player1.position in pitcher_positions
     player2_is_pitcher = player2.position in pitcher_positions
 
-    if player1_is_pitcher != player2_is_pitcher:
-        abort(400, description="Choose two hitters or two pitchers.")
+    validation_error = None
+
+    if player1.id == player2.id:
+        validation_error = "Choose two different players."
+    elif player1_is_pitcher != player2_is_pitcher:
+        validation_error = "Choose two pitchers or two hitters."
+
+    # if player1_is_pitcher != player2_is_pitcher:
+    #     abort(400, description="Choose two hitters or two pitchers.")
+
+    if validation_error:
+        return render_template(
+            "player_comparison.html",
+            players=players,
+            player1=player1,
+            player2=player2,
+            player1_stats=None,
+            player2_stats=None,
+            season=season,
+            is_pitcher=player1_is_pitcher,
+            comparison_ready=False,
+            error_message=validation_error,
+        )
   
 
     if player1_is_pitcher:
