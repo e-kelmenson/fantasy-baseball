@@ -330,9 +330,12 @@ def test_roster_page_shows_roster_summary_and_position_counts(client, app):
 
         assert response.status_code == 200
         assert b"Roster overview" in response.data
-        assert b"Total players: 3" in response.data
-        assert b"Hitters: 2" in response.data
-        assert b"Pitchers: 1" in response.data
+        assert b"Total players" in response.data
+        assert b"Hitters" in response.data
+        assert b"Pitchers" in response.data
+        assert b"<strong>3</strong>" in response.data
+        assert b"<strong>2</strong>" in response.data
+        assert b"<strong>1</strong>" in response.data
         assert b"OF: 1" in response.data
         assert b"SS: 1" in response.data
         assert b"SP: 1" in response.data

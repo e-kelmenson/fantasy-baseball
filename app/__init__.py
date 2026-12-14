@@ -1,7 +1,7 @@
 from flask import Flask
 from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 from flask_migrate import Migrate
 from dotenv import load_dotenv
 import os
@@ -67,6 +67,56 @@ def create_app(test_config=None):
 
     @app.route("/")
     def home():
-        return render_template("home.html")  # Make a home.html template
+        # Keep the existing public welcome page for logged-out visitors.
+        if not current_user.is_authenticated:
+            return render_template("home.html")
+
+        from .models import Player, RosterEntry
+
+        # Get only this user's roster entries and sort players by name.
+        roster_entries = (
+            RosterEntry.query
+            .join(Player)
+            .filter(RosterEntry.user_id == current_user.id)
+            .order_by(Player.name)
+            .all()
+        )
+
+        pitcher_positions = {"SP", "RP", "P"}
+        tracked_positions = ("C", "1B", "2B", "3B", "SS", "OF", "DH", "SP", "RP")
+
+        position_counts = {}
+        for entry in roster_entries:
+            position = entry.player.position
+            position_counts[position] = position_counts.get(position, 0) + 1
+
+        pitcher_count = sum(
+            1 for entry in roster_entries if entry.player.position in pitcher_positions
+        )
+        hitter_count = len(roster_entries) - pitcher_count
+
+        position_coverage = [
+            {
+                "position": position,
+                "count": position_counts.get(position, 0),
+            }
+            for position in tracked_positions
+        ]
+
+        empty_positions = [
+            item["position"]
+            for item in position_coverage
+            if item["count"] == 0
+        ]
+
+        return render_template(
+            "home.html",
+            roster_entries = roster_entries[:5],
+            roster_size=len(roster_entries),
+            hitter_count=hitter_count,
+            pitcher_count=pitcher_count,
+            position_coverage=position_coverage,
+            empty_positions=empty_positions,
+        )
 
     return app

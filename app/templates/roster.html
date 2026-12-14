@@ -1,44 +1,117 @@
 {% extends "base.html" %}
+
 {% block title %}My Roster{% endblock %}
+
 {% block content %}
-<h1>My Roster</h1>
+<header class="roster-page-header">
+    <div>
+        <p class="roster-eyebrow">YOUR TEAM</p>
+        <h1>My Roster</h1>
+        <p class="roster-subtitle">
+            Review your players and see which primary positions they represent.
+        </p>
+    </div>
+
+    <a class="btn btn-primary" href="{{ url_for('players.show_players') }}">
+        Browse players
+    </a>
+</header>
 
 <section class="roster-overview">
     <h2>Roster overview</h2>
 
-    <p>Total players: {{ roster_size }}</p>
-    <p>Hitters: {{ hitter_count }}</p>
-    <p>Pitchers: {{ pitcher_count }}</p>
+    <div class="roster-summary-grid">
+        <article class="roster-summary-card">
+            <span>Total players</span>
+            <strong>{{ roster_size }}</strong>
+        </article>
 
-    <h3>Players by position</h3>
-    {% if position_counts %}
-    <ul>
-        {% for position, count in position_counts.items() %}
-        <li>{{ position }}: {{ count }}</li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p>No players on your roster yet.</p>
-    {% endif %}
+        <article class="roster-summary-card">
+            <span>Hitters</span>
+            <strong>{{ hitter_count }}</strong>
+        </article>
+
+        <article class="roster-summary-card">
+            <span>Pitchers</span>
+            <strong>{{ pitcher_count }}</strong>
+        </article>
+    </div>
 </section>
 
-{% if roster_entries %}
-<ul class="list-group">
-    {% for entry in roster_entries %}
-    <li class="list-group-item">
-        <strong> {{ entry.player.name }} </strong>
-        — {{ entry.player.position }}
-        — {{ entry.player.team.name }}
+<section class="roster-positions">
+    <div class="roster-section-heading">
+        <div>
+            <p class="roster-eyebrow">POSITION SNAPSHOT</p>
+            <h2>Players by position</h2>
+        </div>
+        <p class="roster-note">These are informational indicators, not league slot requirements.</p>
+    </div>
 
-        <form method="POST" action="{{ url_for('roster.remove_player', entry_id=entry.id) }}">
-            <button type="submit" class="btn btn-primary btn-sm">
-                Remove from roster
-            </button>
-        </form>
-    </li>
-    {% endfor %}
-</ul>
-{% else %}
-<p>Your roster is empty. Visit <a href="{{ url_for('players.show_players') }}">Players</a> to add someone.</p>
-{% endif %}
+    <div class="roster-position-grid">
+        {% for position, count in position_counts.items() %}
+        <article class="roster-position-card {% if count > 0 %}is-covered{% else %}is-empty{% endif %}">
+            <strong>{{ position }}</strong>
+            <span>{{ position }}: {{ count }}</span>
+            {% if count > 0 %}
+            <small>Represented</small>
+            {% else %}
+            <small>Not represented</small>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="roster-player-section">
+    <div class="roster-section-heading">
+        <div>
+            <p class="roster-eyebrow">ROSTER MANAGEMENT</p>
+            <h2>Your players</h2>
+        </div>
+        <span class="roster-note">{{ roster_size }} total</span>
+    </div>
+
+    {% if roster_entries %}
+    <div class="table-responsive">
+        <table class="table roster-player-table">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Position</th>
+                    <th>MLB team</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in roster_entries %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('players.show_player', player_id=entry.player.id) }}">
+                            {{ entry.player.name }}
+                        </a>
+                    </td>
+                    <td>{{ entry.player.position }}</td>
+                    <td>{{ entry.player.team.name }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('roster.remove_player', entry_id=entry.id) }}">
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="roster-empty-state">
+        <h3>Your roster is empty</h3>
+        <p>Browse players and add someone to start tracking your roster.</p>
+        <a class="btn btn-primary" href="{{ url_for('players.show_players') }}">
+            Browse players
+        </a>
+    </div>
+    {% endif %}
+</section>
 {% endblock %}

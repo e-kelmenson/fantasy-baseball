@@ -1,6 +1,154 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
+
+{% block title %}
+{% if current_user.is_authenticated %}My Dashboard{% else %}Home{% endif %}
+{% endblock %}
+
 {% block content %}
+{% if current_user.is_authenticated %}
+<header class="dashboard-header">
+    <div>
+        <p class="dashboard-eyebrow">YOUR TEAM</p>
+        <h1>My Dashboard</h1>
+        <p class="dashboard-subtitle">
+            Welcome back, {{ current_user.first_name }}. Here’s your roster at a glance.
+        </p>
+    </div>
+</header>
+
+<section class="dashboard-summary-grid" aria-label="Roster summary">
+    <article class="dashboard-card">
+        <span class="dashboard-card-label">Roster size</span>
+        <strong>{{ roster_size }}</strong>
+        <span class="dashboard-card-detail">
+            {{ roster_size }} player{{ "" if roster_size == 1 else "s" }} tracked
+        </span>
+    </article>
+
+    <article class="dashboard-card">
+        <span class="dashboard-card-label">Hitters</span>
+        <strong>{{ hitter_count }}</strong>
+        <span class="dashboard-card-detail">
+            {{ hitter_count }} hitter{{ "" if hitter_count == 1 else "s" }}
+        </span>
+    </article>
+
+    <article class="dashboard-card">
+        <span class="dashboard-card-label">Pitchers</span>
+        <strong>{{ pitcher_count }}</strong>
+        <span class="dashboard-card-detail">
+            {{ pitcher_count }} pitcher{{ "" if pitcher_count == 1 else "s" }}
+        </span>
+    </article>
+</section>
+
+<div class="dashboard-content-grid">
+    <section class="dashboard-panel">
+        <div class="dashboard-panel-header">
+            <div>
+                <p class="dashboard-eyebrow">TEAM</p>
+                <h2>My Roster</h2>
+            </div>
+            <a href="{{ url_for('roster.show_roster') }}">View roster</a>
+        </div>
+
+        {% if roster_entries %}
+        <div class="table-responsive">
+            <table class="table dashboard-roster-table">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Position</th>
+                        <th>MLB team</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in roster_entries %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('players.show_player', player_id=entry.player.id) }}">
+                                {{ entry.player.name }}
+                            </a>
+                        </td>
+                        <td>{{ entry.player.position }}</td>
+                        <td>{{ entry.player.team.name }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if roster_size > 5 %}
+        <p class="dashboard-note">Showing 5 of {{ roster_size }} rostered players.</p>
+        {% endif %}
+        {% else %}
+        <p>Your roster is empty. Browse players to start building it.</p>
+        <a class="btn btn-primary" href="{{ url_for('players.show_players') }}">
+            Browse players
+        </a>
+        {% endif %}
+    </section>
+
+    <section class="dashboard-panel">
+        <p class="dashboard-eyebrow">ROSTER CHECK</p>
+        <h2>Position coverage</h2>
+        <p class="dashboard-note">
+            These labels show which primary positions are represented on your roster.
+            They are not league requirements.
+        </p>
+
+        <div class="dashboard-position-grid">
+            {% for item in position_coverage %}
+            <div class="dashboard-position
+                {% if item.count > 0 %}is-represented{% else %}is-empty{% endif %}">
+                <strong>{{ item.position }}</strong>
+                <span>
+                    {% if item.count > 0 %}
+                    Represented · {{ item.count }}
+                    {% else %}
+                    Not represented
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h3>Positions with no rostered players</h3>
+        {% if empty_positions %}
+        <div class="dashboard-empty-positions">
+            {% for position in empty_positions %}
+            <span>{{ position }}</span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="dashboard-note">Every tracked position is represented.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="dashboard-actions">
+    <div>
+        <h2>What would you like to do?</h2>
+        <p class="dashboard-note">Browse players or manage your roster.</p>
+    </div>
+    <div class="dashboard-action-links">
+        <a class="btn btn-primary" href="{{ url_for('players.show_players') }}">
+            Browse players
+        </a>
+        <a class="btn btn-outline-primary" href="{{ url_for('roster.show_roster') }}">
+            Manage roster
+        </a>
+    </div>
+</section>
+
+{% else %}
 <h1>Welcome to Fantasy Baseball</h1>
-<p>This is the home page.</p>
+<p>This is your personal place to explore players and manage a fantasy roster.</p>
+<p>
+    <a href="{{ url_for('players.show_players') }}">Browse players</a>
+    {% if not current_user.is_authenticated %}
+    · <a href="{{ url_for('auth.login') }}">Log in</a>
+    {% endif %}
+</p>
+{% endif %}
 {% endblock %}

@@ -1,3 +1,5 @@
+from datetime import date
+
 from app import db
 from app.models import BatterSeasonStats, PitcherSeasonStats, Player, Team
 
@@ -274,3 +276,34 @@ def test_players_page_shows_pitcher_stats_in_a_table(client, app):
     assert b"ERA" in response.data
     assert b"180" in response.data
     assert b"3.50" in response.data
+
+
+def test_player_detail_page_shows_biographical_info(client, app):
+    with app.app_context():
+        team = Team(name="Biography Test Team")
+        player = Player(
+            name="Biography Test Player",
+            position="OF",
+            team=team,
+            birth_date=date(1992, 4, 26),
+            height_inches=79,
+            weight_pounds=282,
+            bats="L",
+            throws="R",
+        )
+        db.session.add(player)
+        db.session.commit()
+        player_id = player.id
+
+    response = client.get(f"/players/{player_id}")
+
+    assert response.status_code == 200
+    assert b"Born" in response.data
+    assert b"April 26, 1992" in response.data
+    assert b"Height" in response.data
+    assert b"6 ft 7 in" in response.data
+    assert b"282 lb" in response.data
+    assert b"Bats" in response.data
+    assert b"Left" in response.data
+    assert b"Throws" in response.data
+    assert b"Right" in response .data

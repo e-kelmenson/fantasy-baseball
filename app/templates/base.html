@@ -4,72 +4,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-        integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous" />
+    <meta name="theme-color" content="#11151c">
 
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
-        crossorigin="anonymous" />
-    <title>{% block title %}MLB Stat Tracker{% endblock %}</title>
+    <title>{% block title %}Fantasy Baseball{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    {% block head %}{% endblock %}
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbar">
-            <div class="navbar-nav">
-                <a class="nav-item nav-link" id="home" href="/">Home</a>
-                <a class="nav-item nav-link" id="sign-up" href="/sign-up">Sign Up</a>
-                <a class="nav-item nav-link" id="login" href="/login">Login</a>
-                <a class="nav-item nav-link" id="players" href="/players">Players</a>
-                <a class="nav-item nav-link" id="teams" href="/teams">Teams</a>
-                <a class="nav-item nav-link" id="games" href="/games">Games</a>
-                <a class="nav-item nav-link" id="roster" href="/roster">My Roster</a>
-                <a class="nav-item nav-link" id="logout" href="/logout">Log Out</a>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-mark" aria-hidden="true">⚾</span>
+                <span class="brand-name">
+                    <strong>Fantasy</strong>
+                    <span>BASEBALL</span>
+                </span>
+            </a>
+
+            <nav class="sidebar-nav">
+                <p class="nav-heading">Workspace</p>
+
+                <a class="sidebar-link {% if request.endpoint == 'home' %}is-active{% endif %}" id="home"
+                    href="{{ url_for('home') }}">
+                    Dashboard
+                </a>
+
+                <a class="sidebar-link {% if request.endpoint == 'players.show_players' %}is-active{% endif %}"
+                    id="players" href="{{ url_for('players.show_players') }}">
+                    Players
+                </a>
+
+                <a class="sidebar-link {% if request.endpoint == 'roster.show_roster' %}is-active{% endif %}"
+                    id="roster" href="{{ url_for('roster.show_roster') }}">
+                    My Roster
+                </a>
+
+                <p class="nav-heading nav-heading-spaced">More</p>
+
+                <a class="sidebar-link" id="teams" href="{{ url_for('teams.show_teams') }}">
+                    Teams
+                </a>
+
+                <a class="sidebar-link" id="games" href="{{ url_for('games.show_games') }}">
+                    Games
+                </a>
+            </nav>
+
+            <div class="sidebar-account">
+                {% if current_user.is_authenticated %}
+                <div class="account-summary">
+                    <span class="account-avatar" aria-hidden="true">
+                        {{ current_user.first_name[:1]|upper }}
+                    </span>
+                    <span class="account-name">{{ current_user.first_name }}</span>
+                </div>
+
+                <a class="sidebar-link account-action" id="logout" href="{{ url_for('auth.logout') }}">
+                    Log out
+                </a>
+                {% else %}
+                <a class="sidebar-link" id="login" href="{{ url_for('auth.login') }}">
+                    Log in
+                </a>
+                <a class="sidebar-link" id="sign-up" href="{{ url_for('auth.sign_up') }}">
+                    Create account
+                </a>
+                {% endif %}
             </div>
+        </aside>
+
+        <div class="page-column">
+            <header class="topbar">
+                <span class="topbar-label">PERSONAL BASEBALL WORKSPACE</span>
+                {% if current_user.is_authenticated %}
+                <span class="topbar-status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    Signed in
+                </span>
+                {% else %}
+                <span class="topbar-status">Guest view</span>
+                {% endif %}
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-area" aria-live="polite">
+                {% for category, message in messages %}
+                <div class="alert alert-dismissible fade show flash-message
+                                    {% if category == 'error' %}alert-danger{% else %}alert-success{% endif %}"
+                    role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"
+                        aria-label="Dismiss"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <main class="main-content">
+                <div class="content-container">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
         </div>
-    </nav>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-
-    {% endif %}
-    {% for category, message in messages %}
-    {% if category == 'error' %}
-    <div class="alert alert-danger alert-dismissable fade show" role="alert">
-        {{ message }}
-        <button type="button" class="close" data-dismiss="alert">
-            <span aria-hidden="true">&times;</span>
-        </button>
     </div>
-    {% else %}
-    <div class="alert alert-success alert-dismissable fade show" role="alert">
-        {{ message }}
-        <button type="button" class="close" data-dismiss="alert">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    {% endif %}
-    {% endfor %}
-    {% endwith %}
-    <div class="container"> {% block content %}{% endblock %} </div>
 
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-        integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-        crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
-        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-        crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
         crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
-        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-        crossorigin="anonymous"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='index.js')}}"></script>
+    <script src="{{ url_for('static', filename='index.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 
 </html>

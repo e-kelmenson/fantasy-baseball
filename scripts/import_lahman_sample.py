@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-
+from datetime import date
 import pandas as pd
 from pybaseball import chadwick_register
 
@@ -87,9 +87,21 @@ def load_identity_table():
         .drop_duplicates(subset=["bbref_id"])
     )
 
-    identity = people[
-        ["playerID", "nameFirst", "nameLast", "bbref_id"]
-    ].merge(crosswalk, on="bbref_id", how="inner")
+    identity_columns = [
+        "playerID",
+        "nameFirst",
+        "nameLast",
+        "bbref_id",
+        "birthYear",
+        "birthMonth",
+        "birthDay",
+        "height",
+        "weight",
+        "bats",
+        "throws",
+    ]
+
+    identity = people[identity_columns].merge(crosswalk, on="bbref_id", how="inner")
 
     return identity.drop_duplicates("playerID").set_index("playerID")
 
@@ -169,6 +181,53 @@ def rate(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
+def optional_integer(value):
+    if pd.isna(value):
+        return None
+    return int(value)
+
+
+def optional_text(value):
+    if pd.isna(value):
+        return None
+    
+    text = str(value).strip()
+    return text or None
+
+
+def birth_date_from_candidate(candidate):
+    year = optional_integer(candidate.get("birth_year"))
+    month = optional_integer(candidate.get("birth_month"))
+    day = optional_integer(candidate.get("birth_day"))
+
+    if year is None or month is None or day is None:
+        return None
+
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def update_player_biographical_info(player, candidate):
+    birth_date = birth_date_from_candidate(candidate)
+    if birth_date is not None:
+        player.birth_date = birth_date
+
+    for candidate_key, player_field in (
+        ("height", "height_inches"),
+        ("weight", "weight_pounds"),
+    ):
+        value = optional_integer(candidate.get(candidate_key))
+        if value is not None:
+            setattr(player, player_field, value)
+
+    for field in ("bats", "throws"):
+        value = optional_text(candidate.get(field))
+        if value is not None:
+            setattr(player, field, value)
+
+
 def build_candidates():
     batting_source = pd.read_csv(DATA_DIR / "Batting.csv")
     pitching_source = pd.read_csv(DATA_DIR / "Pitching.csv")
@@ -237,6 +296,16 @@ def build_candidates():
     for player_id, candidate in candidates.items():
         candidate["team_name"] = team_names.get(player_id)
         candidate["position"] = positions.get(player_id)
+
+        identity_row = identity.loc[player_id]
+        candidate["birth_year"] = identity_row["birthYear"]
+        candidate["birth_month"] = identity_row["birthMonth"]
+        candidate["birth_day"] = identity_row["birthDay"]
+        candidate["height"] = identity_row["height"]
+        candidate["weight"] = identity_row["weight"]
+        candidate["bats"] = identity_row["bats"]
+        candidate["throws"] = identity_row["throws"]
+
 
     return candidates, batting_by_season, pitching_by_season
 
@@ -364,6 +433,8 @@ def apply_import(candidates, batting_by_season, pitching_by_season):
                 player.position = candidate["position"]
                 player.team = team
                 updated_players += 1
+
+            update_player_biographical_info(player, candidate)
 
             for season in SEASONS:
                 player_id = candidate["player_id"]

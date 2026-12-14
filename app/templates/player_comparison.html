@@ -3,118 +3,175 @@
 {% block title %}Player Comparison{% endblock %}
 
 {% block content %}
-<h1>Player Comparison</h1>
-<p>Season: {{ season }}</p>
-
-<form method="GET" action="{{ url_for('players.compare_players') }}">
-    <label for="player1">First player</label>
-    <select id="player1" name="player1" required>
-        <option value="">Choose a player</option>
-        {% for player in players %}
-        <option value="{{ player.id }}" {% if player1 and player.id==player1.id %}selected{% endif %}>
-            {{ player.name }} — {{ player.position }} — {{ player.team.name }}
-        </option>
-        {% endfor %}
-    </select>
-
-    <label for="player2">Second player</label>
-    <select id="player2" name="player2" required>
-        <option value="">Choose a player</option>
-        {% for player in players %}
-        <option value="{{ player.id }}" {% if player2 and player.id==player2.id %}selected{% endif %}>
-            {{ player.name }} — {{ player.position }} — {{ player.team.name }}
-        </option>
-        {% endfor %}
-    </select>
-
-    <label for="season">Season</label>
-    <input id="season" name="season" type="number" value="{{ season }}">
-
-    <button type="submit">Compare players</button>
-</form>
-
-{% if comparison_ready %}
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Statistic</th>
-            <th>{{ player1.name }}</th>
-            <th>{{ player2.name }}</th>
+{% macro comparison_row(label, field, higher_is_better, decimals=0) %}
+{% set first_value = player1_stats|attr(field) if player1_stats else none %}
+{% set second_value = player2_stats|attr(field) if player2_stats else none %}
+{% set first_leads = first_value is not none and second_value is not none and
+(first_value > second_value if higher_is_better else first_value < second_value) %} {% set second_leads=first_value is
+    not none and second_value is not none and (second_value> first_value if higher_is_better else second_value <
+        first_value) %} <tr>
+        <th scope="row">{{ label }}</th>
+        <td class="{% if first_leads %}comparison-leader{% endif %}">
+            {% if first_value is none %}
+            N/A
+            {% elif decimals == 3 %}
+            {{ "%.3f"|format(first_value) }}
+            {% elif decimals == 2 %}
+            {{ "%.2f"|format(first_value) }}
+            {% else %}
+            {{ first_value }}
+            {% endif %}
+            {% if first_leads %}<span class="comparison-leader-tag">Leads</span>{% endif %}
+        </td>
+        <td class="{% if second_leads %}comparison-leader{% endif %}">
+            {% if second_value is none %}
+            N/A
+            {% elif decimals == 3 %}
+            {{ "%.3f"|format(second_value) }}
+            {% elif decimals == 2 %}
+            {{ "%.2f"|format(second_value) }}
+            {% else %}
+            {{ second_value }}
+            {% endif %}
+            {% if second_leads %}<span class="comparison-leader-tag">Leads</span>{% endif %}
+        </td>
         </tr>
-    </thead>
-    <tbody>
-        {% if is_pitcher %}
-        <tr>
-            <th>W</th>
-            <td>{{ player1_stats.wins if player1_stats and player1_stats.wins is not none else "N/A" }}</td>
-            <td>{{ player2_stats.wins if player2_stats and player2_stats.wins is not none else "N/A" }}</td>
-        </tr>
-        <tr>
-            <th>SO</th>
-            <td>{{ player1_stats.strikeouts if player1_stats and player1_stats.strikeouts is not none else "N/A" }}</td>
-            <td>{{ player2_stats.strikeouts if player2_stats and player2_stats.strikeouts is not none else "N/A" }}</td>
-        </tr>
-        <tr>
-            <th>ERA</th>
-            <td>{{ "%.2f"|format(player1_stats.era) if player1_stats and player1_stats.era is not none else "N/A" }}
-            </td>
-            <td>{{ "%.2f"|format(player2_stats.era) if player2_stats and player2_stats.era is not none else "N/A" }}
-            </td>
-        </tr>
-        <tr>
-            <th>WHIP</th>
-            <td>{{ "%.3f"|format(player1_stats.whip) if player1_stats and player1_stats.whip is not none else "N/A" }}
-            </td>
-            <td>{{ "%.3f"|format(player2_stats.whip) if player2_stats and player2_stats.whip is not none else "N/A" }}
-            </td>
-        </tr>
+        {% endmacro %}
+
+        <header class="comparison-page-header">
+            <p class="comparison-eyebrow">PLAYER TOOLS</p>
+            <h1>Player Comparison</h1>
+            <p>Compare two hitters or two pitchers using a season of stats.</p>
+        </header>
+
+        <section class="comparison-panel" aria-labelledby="choose-players-heading">
+            <div class="comparison-section-heading">
+                <div>
+                    <p class="comparison-eyebrow">SET UP COMPARISON</p>
+                    <h2 id="choose-players-heading">Choose your players</h2>
+                </div>
+                <span class="comparison-season-tag">{{ season }} season</span>
+            </div>
+
+            <p class="comparison-help">
+                Choose two players of the same type. The comparison shows the season stats
+                available in the database.
+            </p>
+
+            <form method="GET" action="{{ url_for('players.compare_players') }}">
+                <div class="comparison-picker-grid">
+                    <div class="comparison-picker">
+                        <label for="player1">Player one</label>
+                        <select class="form-select" id="player1" name="player1" required>
+                            <option value="">Choose a player</option>
+                            {% for player in players %}
+                            <option value="{{ player.id }}" {% if player1 and player.id==player1.id %}selected{% endif
+                                %}>
+                                {{ player.name }} — {{ player.position }} — {{ player.team.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <span class="comparison-vs" aria-hidden="true">VS</span>
+
+                    <div class="comparison-picker">
+                        <label for="player2">Player two</label>
+                        <select class="form-select" id="player2" name="player2" required>
+                            <option value="">Choose a player</option>
+                            {% for player in players %}
+                            <option value="{{ player.id }}" {% if player2 and player.id==player2.id %}selected{% endif
+                                %}>
+                                {{ player.name }} — {{ player.position }} — {{ player.team.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="comparison-form-footer">
+                    <div class="comparison-season-input">
+                        <label for="season">Season</label>
+                        <input class="form-control" id="season" name="season" type="number" min="1871" max="2100"
+                            value="{{ season }}" required>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Compare players</button>
+                </div>
+            </form>
+        </section>
+
+        {% if comparison_ready %}
+        <section class="comparison-results" aria-labelledby="comparison-results-heading">
+            <div class="comparison-section-heading">
+                <div>
+                    <p class="comparison-eyebrow">{{ "PITCHING" if is_pitcher else "BATTING" }} COMPARISON</p>
+                    <h2 id="comparison-results-heading">{{ season }} season stats</h2>
+                </div>
+                <span class="comparison-season-tag">
+                    {{ "Pitchers" if is_pitcher else "Hitters" }}
+                </span>
+            </div>
+
+            <div class="comparison-player-cards">
+                <article class="comparison-player-card">
+                    <span class="comparison-player-role">PLAYER ONE</span>
+                    <h3>{{ player1.name }}</h3>
+                    <p>{{ player1.team.name }} · {{ player1.position }}</p>
+                </article>
+
+                <div class="comparison-vs comparison-vs-results" aria-hidden="true">VS</div>
+
+                <article class="comparison-player-card">
+                    <span class="comparison-player-role">PLAYER TWO</span>
+                    <h3>{{ player2.name }}</h3>
+                    <p>{{ player2.team.name }} · {{ player2.position }}</p>
+                </article>
+            </div>
+
+            <div class="comparison-panel comparison-table-panel">
+                <div class="comparison-section-heading">
+                    <div>
+                        <h2>{{ "Pitching stats" if is_pitcher else "Batting stats" }}</h2>
+                        <p class="comparison-help">Green marks the higher value, except ERA and WHIP, where lower is
+                            better.</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table comparison-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Statistic</th>
+                                <th scope="col">{{ player1.name }}</th>
+                                <th scope="col">{{ player2.name }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if is_pitcher %}
+                            {{ comparison_row("W", "wins", true) }}
+                            {{ comparison_row("SV", "saves", true) }}
+                            {{ comparison_row("SO", "strikeouts", true) }}
+                            {{ comparison_row("ERA", "era", false, 2) }}
+                            {{ comparison_row("WHIP", "whip", false, 3) }}
+                            {% else %}
+                            {{ comparison_row("AVG", "batting_average", true, 3) }}
+                            {{ comparison_row("HR", "home_runs", true) }}
+                            {{ comparison_row("RBI", "runs_batted_in", true) }}
+                            {{ comparison_row("R", "runs", true) }}
+                            {{ comparison_row("SB", "stolen_bases", true) }}
+                            {{ comparison_row("OPS", "ops", true, 3) }}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
         {% else %}
-        <tr>
-            <th>AVG</th>
-            <td>{{ "%.3f"|format(player1_stats.batting_average) if player1_stats and player1_stats.batting_average is
-                not none else "N/A" }}</td>
-            <td>{{ "%.3f"|format(player2_stats.batting_average) if player2_stats and player2_stats.batting_average is
-                not none else "N/A" }}</td>
-        </tr>
-        <tr>
-            <th>HR</th>
-            <td>{{ player1_stats.home_runs if player1_stats and player1_stats.home_runs is not none else "N/A" }}</td>
-            <td>{{ player2_stats.home_runs if player2_stats and player2_stats.home_runs is not none else "N/A" }}</td>
-        </tr>
-        <tr>
-            <th>RBI</th>
-            <td>{{ player1_stats.runs_batted_in if player1_stats and player1_stats.runs_batted_in is not none else "N/A"
-                }}</td>
-            <td>{{ player2_stats.runs_batted_in if player2_stats and player2_stats.runs_batted_in is not none else "N/A"
-                }}</td>
-        </tr>
-        <tr>
-            <th>R</th>
-            <td>{{ player1_stats.runs if player1_stats and player1_stats.runs is not none else "N/A" }}</td>
-            <td>{{ player2_stats.runs if player2_stats and player2_stats.runs is not none else "N/A" }}</td>
-        </tr>
-        <tr>
-            <th>SB</th>
-            <td>{{ player1_stats.stolen_bases if player1_stats and player1_stats.stolen_bases is not none else "N/A" }}
-            </td>
-            <td>{{ player2_stats.stolen_bases if player2_stats and player2_stats.stolen_bases is not none else "N/A" }}
-            </td>
-        </tr>
-        <tr>
-            <th>OPS</th>
-            <td>{{ "%.3f"|format(player1_stats.ops) if player1_stats and player1_stats.ops is not none else "N/A" }}
-            </td>
-            <td>{{ "%.3f"|format(player2_stats.ops) if player2_stats and player2_stats.ops is not none else "N/A" }}
-            </td>
-        </tr>
+        <div class="comparison-empty-state">
+            <h2>Ready when you are</h2>
+            <p>Select two players and a season above to see their stats side by side.</p>
+        </div>
         {% endif %}
-    </tbody>
-</table>
 
-{% else %}
-<p>Select two players and a season to compare.</p>
-{% endif %}
-
-<a href="{{ url_for('players.show_players') }}">Back to Players</a>
-{% endblock %}
+        <a class="comparison-back-link" href="{{ url_for('players.show_players') }}">Back to Players</a>
+        {% endblock %}

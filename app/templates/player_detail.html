@@ -3,15 +3,63 @@
 {% block title %}{{ player.name }}{% endblock %}
 
 {% block content %}
-<h1>{{ player.name }}</h1>
 
-<dl>
-    <dt>Position</dt>
-    <dd>{{ player.position }}</dd>
+<section class="player-profile">
+    <p class="profile-label">PLAYER PROFILE</p>
+    <h1>{{ player.name }}</h1>
+    <p class="profile-subtitle">
+        {{ player.team.name }} · {{ player.position }}
+    </p>
 
-    <dt>MLB team</dt>
-    <dd>{{ player.team.name }}</dd>
-</dl>
+
+    <div class="player-bio-grid">
+        <div class="player-bio-item">
+            <span>Born</span>
+            <strong>
+                {{ player.birth_date.strftime("%B %d, %Y") if player.birth_date else "Unknown" }}
+            </strong>
+        </div>
+
+        <div class="player-bio-item">
+            <span>Height</span>
+            <strong>
+                {% if player.height_inches is not none %}
+                {{ player.height_inches // 12 }} ft {{ player.height_inches % 12 }} in
+                {% else %}
+                Unknown
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="player-bio-item">
+            <span>Weight</span>
+            <strong>
+                {{ player.weight_pounds ~ " lb" if player.weight_pounds is not none else "Unknown" }}
+            </strong>
+        </div>
+
+        <div class="player-bio-item">
+            <span>Bats</span>
+            <strong>
+                {% if player.bats == "L" %}Left
+                {% elif player.bats == "R" %}Right
+                {% elif player.bats == "B" %}Switch
+                {% else %}Unknown
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="player-bio-item">
+            <span>Throws</span>
+            <strong>
+                {% if player.throws == "L" %}Left
+                {% elif player.throws == "R" %}Right
+                {% else %}Unknown
+                {% endif %}
+            </strong>
+        </div>
+    </div>
+</section>
 
 <h2>Batting stats by season</h2>
 

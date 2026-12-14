@@ -30,6 +30,12 @@ class Player(db.Model):
     team_id = db.Column(db.Integer, db.ForeignKey('team.id'), nullable=False)
     mlbam_id = db.Column(db.Integer, nullable=True)
 
+    birth_date = db.Column(db.Date, nullable=True)
+    height_inches = db.Column(db.Integer, nullable=True)
+    weight_pounds = db.Column(db.Integer, nullable=True)
+    bats = db.Column(db.String(1), nullable=True)
+    throws = db.Column(db.String(1), nullable=True)
+
     team = db.relationship("Team", back_populates="players")
     roster_entries = db.relationship(
         "RosterEntry",

@@ -32,7 +32,11 @@ def show_roster():
 
     roster_size = len(roster_entries)
     hitter_count = roster_size - pitcher_count
-    position_counts = dict(sorted(position_counts.items()))
+    tracked_positions = ("C", "1B", "2B", "3B", "SS", "OF", "DH", "SP", "RP", "P")
+    position_counts = {
+        position: position_counts.get(position, 0)
+        for position in tracked_positions
+    }
 
     return render_template(
         "roster.html", 
