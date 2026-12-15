@@ -2,7 +2,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from .. import db
-from ..models import Player, RosterEntry
+from ..models import LineupEntry, Player, RosterEntry
 
 
 roster_bp = Blueprint("roster", __name__)
@@ -82,6 +82,11 @@ def remove_player(entry_id):
         id = entry_id,
         user_id = current_user.id,
     ).first_or_404()
+
+    LineupEntry.query.filter_by(
+        user_id=current_user.id,
+        player_id=entry.player_id,
+    ).delete(synchronize_session=False)
 
     db.session.delete(entry)
     db.session.commit()

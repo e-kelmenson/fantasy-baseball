@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My Lineup{% endblock %}
+
+{% block content %}
+<header class="lineup-page-header">
+    <p class="lineup-eyebrow">LINEUP MANAGEMENT</p>
+    <h1>My Lineup</h1>
+    <p>Set your batting order using hitters on your roster.</p>
+</header>
+
+<section class="lineup-panel">
+    <div class="lineup-summary">
+        <div>
+            <strong>{{ lineup_count }} out of 9 spots filled</strong>
+            {% if lineup_count == 0 %}
+            <p>No lineup set yet. Choose players below to get started.</p>
+            {% else %}
+            <p>Leave a slot open by choosing the blank option.</p>
+            {% endif %}
+        </div>
+        <span class="lineup-summary-label">Batting order</span>
+    </div>
+
+    {% if error_message %}
+    <div class="lineup-error" role="alert">{{ error_message }}</div>
+    {% endif %}
+
+    {% if not roster_entries %}
+    <p class="lineup-empty-roster">
+        There are no hitters on your roster yet. Add hitters from the Players page before setting your lineup.
+    </p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('lineup.show_lineup' )}}">
+        <div class="lineup-grid">
+            {% for slot_number in range(1, 10) %}
+            {% set selected_player_id = selected_slots.get(slot_number) %}
+
+            <div class="lineup-slot">
+                <label for="slot_{{ slot_number }}">
+                    <span class="lineup-slot-number">{{ slot_number }}</span>
+                    <span>Batting order spot {{slot_number }}</span>
+                </label>
+
+                <select class="form-select" id="slot_{{ slot_number }}" name="slot_{{ slot_number }}">
+                    <option value="" {% if not selected_player_id %}selected{% endif %}>
+                        Open slot
+                    </option>
+
+                    {% for entry in roster_entries %}
+                    <option value="{{ entry.player_id }}" {% if selected_player_id==entry.player_id %}selected{% endif
+                        %}>
+                        {{ entry.player.name }} — {{ entry.player.position }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                {% if selected_player_id %}
+                <span class="lineup-slot-status is-assigned">Assigned</span>
+                {% else %}
+                <span class="lineup-slot-status">Open</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="lineup-actions">
+            <a class="btn btn-outline-primary" href="{{ url_for('roster.show_roster') }}">
+                Back to My Roster
+            </a>
+            <button class="btn btn-primary" type="submit">Save lineup</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -50,8 +50,8 @@ def create_app(test_config=None):
         return User.query.get(int(id))
 
     # Register Blueprints
-    from .routes.teams import teams_bp
-    app.register_blueprint(teams_bp)
+    # from .routes.teams import teams_bp
+    # app.register_blueprint(teams_bp)
 
     from .routes.players import players_bp
     app.register_blueprint(players_bp)
@@ -62,8 +62,11 @@ def create_app(test_config=None):
     from .routes.auth import auth_bp
     app.register_blueprint(auth_bp)
 
-    from .routes.games import games_bp
-    app.register_blueprint(games_bp)
+    # from .routes.games import games_bp
+    # app.register_blueprint(games_bp)
+
+    from .routes.lineup import lineup_bp
+    app.register_blueprint(lineup_bp)
 
     @app.route("/")
     def home():
