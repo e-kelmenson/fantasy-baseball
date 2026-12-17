@@ -6,10 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#11151c">
 
-    <title>{% block title %}Fantasy Baseball{% endblock %}</title>
+    <title>{% block title %}StatLine{% endblock %}</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     {% block head %}{% endblock %}
 </head>
@@ -18,10 +21,10 @@
     <div class="app-shell">
         <aside class="sidebar" aria-label="Main navigation">
             <a class="brand" href="{{ url_for('home') }}">
-                <span class="brand-mark" aria-hidden="true">⚾</span>
+                <img class="brand-logo" src="{{ url_for('static', filename='images/statline-logo.png') }}" alt="">
                 <span class="brand-name">
-                    <strong>Fantasy</strong>
-                    <span>BASEBALL</span>
+                    <strong>Stat<span class="brand-accent">Line</span></strong>
+                    <span class="brand-tagline">BASEBALL ANALYTICS</span>
                 </span>
             </a>
 
