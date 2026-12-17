@@ -46,15 +46,22 @@
                     My Roster
                 </a>
 
-                <p class="nav-heading nav-heading-spaced">More</p>
+                <a class="sidebar-link {% if request.endpoint == 'lineup.show_lineup' %}is-active{% endif %}"
+                    id="lineup" href="{{ url_for('lineup.show_lineup') }}">
+                    Lineup
+                </a>
 
+                <p class="nav-heading nav-heading-spaced">More</p>
+                {#
                 <a class="sidebar-link" id="teams" href="{{ url_for('teams.show_teams') }}">
                     Teams
                 </a>
-
+                #}
+                {#
                 <a class="sidebar-link" id="games" href="{{ url_for('games.show_games') }}">
                     Games
                 </a>
+                #}
             </nav>
 
             <div class="sidebar-account">

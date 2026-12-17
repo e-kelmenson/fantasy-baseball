@@ -1,4 +1,4 @@
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import CheckConstraint, UniqueConstraint
 from flask_login import UserMixin
 from . import db
 
@@ -11,6 +11,12 @@ class User(db.Model, UserMixin):
 
     roster_entries = db.relationship(
         "RosterEntry",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    lineup_entries = db.relationship(
+        "LineupEntry",
         back_populates="user",
         cascade="all, delete-orphan",
     )
@@ -39,6 +45,12 @@ class Player(db.Model):
     team = db.relationship("Team", back_populates="players")
     roster_entries = db.relationship(
         "RosterEntry",
+        back_populates="player",
+        cascade="all, delete-orphan",
+    )
+
+    lineup_entries = db.relationship(
+        "LineupEntry",
         back_populates="player",
         cascade="all, delete-orphan",
     )
@@ -159,5 +171,32 @@ class RosterEntry(db.Model):
             "user_id",
             "player_id",
             name="unique_user_player_roster_entry",
+        ),
+    )
+
+
+class LineupEntry(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    player_id = db.Column(db.Integer, db.ForeignKey("player.id"), nullable=False)
+    slot_number = db.Column(db.Integer, nullable=False)
+
+    user = db.relationship("User", back_populates="lineup_entries")
+    player = db.relationship("Player", back_populates="lineup_entries")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "slot_number",
+            name="unique_user_lineup_slot",
+        ),
+        UniqueConstraint(
+            "user_id",
+            "player_id",
+            name="unique_user_lineup_player",
+        ),
+        CheckConstraint(
+            "slot_number BETWEEN 1 AND 9",
+            name="valid_lineup_slot_number",
         ),
     )
