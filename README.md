@@ -1,52 +1,68 @@
 # StatLine
 
-A web application to track stats for fantasy baseball.
+A fantasy baseball roster management andplayer analysis app built with Flask.
 
-# Personal Fantasy Baseball Manager
+**Live Demo** [Open StatLine](https://statline-2bxm.onrender.com/)
 
-A personal fantasy baseball roster management and player analysis web app. The project is being built as a backend and database portfolio project.
+> **Hosting note:** This app runs on Render's free web service. After 15 minutes without incoming traffic, Render spins the service down. The first visit after it has been idle may take about one minute while the service starts up.
 
-## Project status
+## About the project
 
-This is an active prototype. The app supports user accounts, player browsing, player profiles, roster management, a batting lineup, and player comparison. It has not been deployed yet.
+Statline is a portfolio prototype for browsing MLB players, comparing hitters and pitchers, and managing a personal roster. It is not a competitive fantasy league platform and does not automatically refresh player statistics.
 
 ## Features
 
 - Create an account, sign in, and sign out.
-- Search and filter the player database by name, position, and season.
-- View player profiles with biographical details and available batting or pitching stats.
+- Search and filter players by name, player type, position, and season.
+- View player profiles with biographical details and available batting or pitching statistics.
 - Compare two hitters or two pitchers side by side.
-- Add players to a personal roster and remove them later.
-- View roster size and position coverage.
-- Set a nine-player batting order from players on the user’s roster.
+- Add players to and remove players from a personal roster.
+- View roster size, hitter and pitcher counts, and position coverage.
+- Set and update a nine-player batting order using players on the user’s roster.
 - View a personal dashboard with roster information.
-
-The app is a personal roster management tool. It does not currently run a competitive league, calculate league scoring, or update player data automatically.
 
 ## Screenshots
 
-The Dashboard is the home page view for logged in users. It shows a brief summary of your roster, with links to Manage Roster or Browse Players.
+### Dashboard
+
+The dashboard summarizes the signed-in user’s roster and links to player browsing and roster management.
+
 ![Dashboard](docs/screenshots/Dashboard.png)
 
-The Players page shows a table of available players in a table with basic stats for the selected season.
+### Players
+
+Browse players in a table with statistics for the selected season.
+
 ![Players](docs/screenshots/Players.png)
 
-The user can choose to display Hitters or Pitchers, filter the table by Position, and search by Name.
+Filter by hitter or pitcher, position, and name.
+
 ![Players Filter and Search](docs/screenshots/Players_filter.png)
 
-Clicking on a player brings up the Player Detail page. This page shows biographical information about a player such as Height/Weight, and more advanced statistics.
+### Player profile
+
+View biographical information and available season statistics.
+
 ![Player profile](docs/screenshots/Player_Detail.png)
 
-The Player Comparison page allows the user to compare two hitters or two pitchers to help make decisions about who to add to the roster.
+### Player comparison
+
+Compare two hitters or two pitchers side by side. The page highlights the leader in each displayed category.
+
 ![Player comparison](docs/screenshots/PlayerComparison1.png)
 
-It shows a breakdown of both players' performance and highlights the leader in each category.
 ![Player comparison](docs/screenshots/PlayerComparison2.png)
 
-The Roster page displays an overview of the user's roster, including roster size, the number of hitters/pitchers, and position coverage. It includes a full table of the players on the roster with a button to Remove players.
+### My roster
+
+View roster size, hitter and pitcher counts, position coverage, and rostered players.
+
 ![My roster](docs/screenshots/My_Roster_Statline.png)
 
-The Lineup page allows the user to set and update their Lineup using players from their Roster.
+### Batting lineup
+
+Set and update a nine-player batting order from players on the roster.
+
 ![Lineup](docs/screenshots/Lineup.png)
 
 ## Technology
@@ -57,8 +73,12 @@ The Lineup page allows the user to set and update their Lineup using players fro
 - Flask-Migrate and Alembic for schema migrations
 - Jinja templates, Bootstrap, and custom CSS
 - SQLite for local development
-- pandas and pybaseball for data import and analysis
+- PostgreSQL on Neon for the deployed app
+- Gunicorn as the production WSGI server
+- pandas and pybaseball for data import utilities
 - pytest for automated tests
+- GitHub Actions for automated test runs
+- Render for web hosting
 
 ## Project structure
 
@@ -71,8 +91,9 @@ app/
 migrations/              Database migration history
 scripts/                 Player and statistics import utilities
 tests/                   Automated tests
+.github/workflows/       GitHub Actions workflows
 run.py                   Local development entry point
-seed_demo.py             Legacy development-only sample data helper
+requirements.txt         Application dependencies
 ```
 
 ## Run Locally
@@ -130,72 +151,70 @@ Put the generated value in `.env`:
   python run.py
 ```
 
-Open http://127.0.0.1:5000 in a browser. `run.py` enables Flask’s debug development server; do not use `python run.py` as the production server command.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
-The app uses SQLite at `instance/database.db` by default. Set `DATABASE_URL` in the environment to point to a different database. The local `instance/` directory is ignored by Git and is not included when another person clones the project.
+By default, the app uses SQLite at `instance/database.db`. The local `instance/` directory is ignored by Git. To use another database locally, set `DATABASE_URL` in `.env`. Do not put production database credentials in a development `.env` file.
+
+`python run.py` starts the local development server. Render runs the app with Gunicorn.
 
 ## Tests
 
-Run the application test suite from the project root:
+Run the test suite from the project root:
 
 ```bash
   python -m pytest -q tests
 ```
 
-The tests create a separate temporary SQLite database for each test run. They do not use the local development database.
+The tests use a temporary SQLite database and a test-only secret key. They do not use the local development database or the deployed Neon database.
+
+GitHub Actions runs the tests for pull requests targeting `main` and for pushes to `main`. Render is configured to deploy from `main` after the CI checks pass.
 
 ## Player Data
 
-The app does not fetch live player data when a page loads. This is due to legal limitations regarding MLB's proprietary information and Stats API. Player and season data are added with manual import scripts.
+The deployed database contains a selected set of MLB players and available season statistics. Data is imported manually; the app does not fetch live statistics when a page loads or automatically refresh the database.
 
-The Lahman sample importer uses files placed in `data/lahman/`. That directory is ignored by Git, so a fresh clone will not contain the source CSV files. The importer can print a dry-run preview:
-
-```bash
-  python -m scripts.import_lahman_sample
-```
-
-After verifying the selected players and seasons, `--apply` writes them to the database configured by the environment:
+The Lahman sample importer reads CSV files from `data/lahman/`. That directory is ignored by Git, so a fresh clone does not include those source files. The importer runs in dry-run mode by default:
 
 ```bash
-  python -m scripts.import_lahman_sample --apply
+python -m scripts.import_lahman_sample
 ```
 
-Be sure `DATABASE_URL` points to the intended database before applying an import. The batting and pitching statistics scripts also retrieve data from external sources and currently use season values configured in the scripts. They are manual utilities, not scheduled updates.
-
-`seed_demo.py` is a legacy development helper that creates fictional sample players and a sample MLB player. It does not create a demo user or provide a production data-seeding process. Do not use it to initialize a public production database.
-
-## Security and configuration
-
-- Set `SECRET_KEY` through the hosting environment in production. Do not use a development or test key.
-- Set `DATABASE_URL` to the production database. Do not rely on a host’s local filesystem for persistent SQLite storage.
-- Apply database migrations against the production database before starting the app:
+Review the preview before writing to a database. To apply the import:
 
 ```bash
-  python -m flask --app run.py db upgrade
+python -m scripts.import_lahman_sample --apply
 ```
 
-- User passwords are stored as password hashes.
-- Roster and lineup actions are scoped to the signed-in user.
-- The repository does not yet include a production server command, a PostgreSQL database adapter, or a reproducible production player-data seed process.
+Before using `--apply`, make sure `DATABASE_URL` points to the intended database. Import scripts for additional statistics are in `scripts/`; check the season configured in each script before running it.
 
-## Deployment readiness
+The app uses data made available through the Lahman dataset and pybaseball-supported sources. Data coverage can be incomplete and is not automatically updated.
 
-Before deployment, the project still needs:
+## Deployment and configuration
 
-1. A production WSGI server and a documented start command.
-2. A database driver for the selected production database.
-3. A repeatable way to populate the production player and statistics tables without relying on ignored local files.
-4. Production environment variables for `SECRET_KEY` and `DATABASE_URL`.
-5. A deployment smoke test covering sign-up, login, player browsing, profiles, comparison, roster changes, and lineup changes.
+The deployed app uses Render for hosting and Neon PostgreSQL for its production database.
 
-The Docker files under `practice/flask_webapp/` belong to the separate practice notes app; they do not configure this project.
+Render is configured with:
 
-## Demo access
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn run:app`
+- `SECRET_KEY`: a production-only secret set in Render’s environment settings
+- `DATABASE_URL`: the pooled connection URL for the Neon production branch
 
-A dedicated employer demo account has not been set up yet. For now, visitors can create their own account after the deployed database has been populated with players.
+Secrets and database URLs belong in the hosting provider’s environment settings, not in Git or this README. Database schema changes are managed with Alembic migrations.
 
-A shared demo account would be easiest to try, but it should be read-only so one visitor cannot change the roster for the next visitor. That protection is not implemented yet. Before publishing demo credentials, add a demo-account flag or equivalent access rule, block roster and lineup changes for that account, and create an idempotent seed command for its sample roster. Never commit a private password or production secret. Any password intentionally published for a shared demo account should be treated as public and resettable.
+## Accounts and demo access
+
+There is no shared demo account. Visitors can create their own account from the live site. Roster and lineup operations are scoped to the signed-in user.
+
+A shared employer demo account may be added later. It should be read-only so one visitor cannot change the roster or lineup for another visitor.
 
 ## Future work
 
-Possible extensions include monthly performance trends, player percentiles, player similarity, roster analysis, a watchlist, and scheduled data updates. These are not implemented in the current prototype.
+Possible extensions include:
+
+- Monthly performance trends
+- Player percentile rankings and similarity profiles
+- Roster analysis
+- A player watchlist
+- Scheduled player and statistics updates
+- Additional visualizations and player imagery
