@@ -2,7 +2,8 @@
 
 A fantasy baseball roster management andplayer analysis app built with Flask.
 
-**Live Demo** [Open StatLine](https://statline-2bxm.onrender.com/)
+**Live Demo:**
+[Open StatLine](https://statline-2bxm.onrender.com/)
 
 > **Hosting note:** This app runs on Render's free web service. After 15 minutes without incoming traffic, Render spins the service down. The first visit after it has been idle may take about one minute while the service starts up.
 
