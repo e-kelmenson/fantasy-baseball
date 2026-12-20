@@ -3,23 +3,42 @@ from flask import render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, current_user
 from flask_migrate import Migrate
+from flask_wtf.csrf import CSRFProtect
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from dotenv import load_dotenv
+from werkzeug.middleware.proxy_fix import ProxyFix
 import os
 
 
 
 db = SQLAlchemy()
 migrate = Migrate()
+csrf = CSRFProtect()
+limiter = Limiter(key_func=get_remote_address, default_limits=[])
 
 def create_app(test_config=None):
     load_dotenv()
     app = Flask(__name__)
+    
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     secret_key = os.getenv("SECRET_KEY")
     if not secret_key:
         raise RuntimeError("SECRET_KEY is missing. Add it to the local .env files.")
     
     app.config['SECRET_KEY'] = secret_key
+
+    is_production = os.getenv("APP_ENV") == "production"
+
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=is_production,
+        REMEMBER_COOKIE_HTTPONLY=True,
+        REMEMBER_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_SECURE=is_production,
+    )
 
     # Use DATABASE_URL from environment, otherwise fallback to SQLite
     database_url = os.getenv('DATABASE_URL')
@@ -33,10 +52,19 @@ def create_app(test_config=None):
         app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{os.path.join(app.instance_path, DB_NAME)}'
         os.makedirs(app.instance_path, exist_ok=True)  # ensures instance dir exists
 
+    # Test each pooled connection before using it, so a connection that the
+    # database closed while idle is replaced instead of causing a 500 error.
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_pre_ping": True,
+        "pool_recycle": 280,
+    }
+
     if test_config is not None:
         app.config.update(test_config)
 
     db.init_app(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
     migrate.init_app(app, db)
 
     from .models import User
@@ -47,7 +75,7 @@ def create_app(test_config=None):
 
     @login_manager.user_loader
     def load_user(id):
-        return User.query.get(int(id))
+        return db.session.get(User, int(id))
 
     # Register Blueprints
     # from .routes.teams import teams_bp

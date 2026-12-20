@@ -33,6 +33,7 @@
     {% endif %}
 
     <form method="POST" action="{{ url_for('lineup.show_lineup' )}}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div class="lineup-grid">
             {% for slot_number in range(1, 10) %}
             {% set selected_player_id = selected_slots.get(slot_number) %}
