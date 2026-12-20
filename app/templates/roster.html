@@ -94,6 +94,7 @@
                     <td>{{ entry.player.team.name }}</td>
                     <td>
                         <form method="POST" action="{{ url_for('roster.remove_player', entry_id=entry.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                             <button type="submit" class="btn btn-outline-primary btn-sm">
                                 Remove
                             </button>

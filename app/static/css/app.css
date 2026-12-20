@@ -1616,3 +1616,23 @@ body {
     font-weight: 700;
     letter-spacing: 0.14em;
 }
+
+/* Logout button: make the <button> look like the sidebar links */
+.logout-form {
+    margin: 0;
+}
+
+button.sidebar-link {
+    width: 100%;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+
+    /* Buttons don't inherit these by default, so set them to match the links */
+    font-family: inherit;
+    font-weight: 400;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: #b2bbc4;
+}

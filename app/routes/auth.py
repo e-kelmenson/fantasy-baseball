@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
-from .. import db
+from .. import db, limiter
 from ..models import User
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import login_user, login_required, logout_user, current_user
@@ -7,6 +7,7 @@ from flask_login import login_user, login_required, logout_user, current_user
 auth_bp = Blueprint('auth', __name__)
 
 @auth_bp.route("/login", methods=['GET', 'POST'])
+@limiter.limit("10 per minute; 50 per hour", methods=['POST'])  # Limit login attempts 
 def login():
     if request.method == "POST":
         email = (request.form.get("email") or "").strip().lower()
@@ -27,7 +28,7 @@ def login():
     return render_template("login.html", user=current_user)
 
 
-@auth_bp.route("/logout")
+@auth_bp.route("/logout", methods=['POST'])
 @login_required
 def logout():
     logout_user()
@@ -35,6 +36,7 @@ def logout():
 
 
 @auth_bp.route("/sign-up", methods=['GET', 'POST'])
+@limiter.limit("5 per minute; 20 per hour", methods=["POST"])
 def sign_up():
     if request.method == 'POST':
         email = (request.form.get("email") or "").strip().lower()
@@ -54,8 +56,8 @@ def sign_up():
             flash("First name must be at most 150 characters.", category="error")
         elif password1 != password2:
             flash("Passwords do not match. Please try again.", category="error")
-        elif len(password1) < 7:
-            flash("Password must be at least 7 characters.", category="error")
+        elif len(password1) < 10:
+            flash("Password must be at least 10 characters.", category="error")
         elif User.query.filter_by(email=email).first():
             flash("An account with this email already exists. Please log in.", category="error")
 

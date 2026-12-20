@@ -113,6 +113,7 @@
                 <td>{{ "%.3f"|format(stats.ops) if stats and stats.ops is not none else "N/A" }}</td>
                 <td>
                     <form method="POST" action="{{ url_for('roster.add_player', player_id=player.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                         <button type="submit" class="btn btn-primary btn-sm">
                             Add to roster
                         </button>
@@ -162,6 +163,7 @@
                 <td>{{ "%.3f"|format(stats.whip) if stats and stats.whip is not none else "N/A" }}</td>
                 <td>
                     <form method="POST" action="{{ url_for('roster.add_player', player_id=player.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                         <button type="submit" class="btn btn-primary btn-sm">
                             Add to roster
                         </button>
